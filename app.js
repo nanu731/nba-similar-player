@@ -18,18 +18,34 @@
   const normalize = name => name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const picker = $('picker'), definition = $('definition');
   let anchor, matches, chosen;
-  function selectPlayer(p) {
+  function selectPlayer(p, matchId) {
     anchor = p;
     matches = NBA_MODEL.rank(p).slice(0,5);
-    chosen = 0;
+    chosen = Math.max(0, matches.findIndex(entry => entry.player.id === matchId));
     $('selected').textContent = p.name;
     $('selection-meta').textContent = p.team+' · '+season+' · '+p.minutes.toLocaleString()+' minutes';
+    $('quick-result').textContent = 'Closest twin: '+matches[0].player.name+' · '+matches[0].score.toFixed(1)+'/100';
+    $('player-stability').textContent = Number.isInteger(p.repeatCount)
+      ? 'Across two sets of games, '+p.repeatCount+' of '+p.name+'’s five twins appeared in both lists.'
+      : 'Too few minutes in one half to check this player’s match stability.';
     render();
     $('announce').textContent = p.name+' selected. Closest match: '+matches[0].player.name+'.';
+  }
+  function saveSelection() {
+    const url = new URL(location.href);
+    url.searchParams.set('player', anchor.id);
+    url.searchParams.set('match', matches[chosen].player.id);
+    url.hash = '';
+    if (url.href !== location.href) history.pushState(null, '', url.href);
+  }
+  function restoreSelection() {
+    const params = new URLSearchParams(location.search);
+    selectPlayer(players.find(p => p.id === params.get('player')) || players.find(p => p.name === 'Stephen Curry') || players[0], params.get('match'));
   }
   function chooseMatch(i) {
     chosen = i;
     render();
+    saveSelection();
     $('announce').textContent = 'Comparing '+anchor.name+' with '+matches[i].player.name+'.';
   }
   function drawMap() {
@@ -49,6 +65,9 @@
     const diffs = features.map((f,i)=>({f,i,gap:Math.abs(anchor.p[i]-rival.p[i])})).sort((a,b)=>a.gap-b.gap);
     $('comparison').textContent = anchor.name+' & '+rival.name;
     $('insight').innerHTML = 'They line up most closely in '+definitionButton(diffs[0].f.key,diffs[0].f.label.toLowerCase())+'. Their biggest gap is '+definitionButton(diffs.at(-1).f.key,diffs.at(-1).f.label.toLowerCase())+'.';
+    const costly = diffs.reduce((best,x) => x.gap*x.f.weight > best.gap*best.f.weight ? x : best);
+    const loss = (costly.gap*costly.f.weight).toFixed(1);
+    $('insight').insertAdjacentText('beforeend', ' '+costly.f.label+' costs the pair the most similarity points ('+loss+'). '+anchor.name+' records '+format(costly.f,anchor.values[costly.i])+', compared with '+format(costly.f,rival.values[costly.i])+' for '+rival.name+'.');
     $('key').innerHTML = '<span class="legend"><i class="dot"></i>'+escape(anchor.name)+'</span><span class="legend"><i class="diamond"></i>'+escape(rival.name)+'</span>';
     $('recenter').hidden=false;
     $('recenter').textContent='Find twins for '+rival.name+' →';
@@ -66,11 +85,15 @@
   $('choose').onclick=()=>{ $('search').value='';renderRoster();picker.showModal();$('search').focus(); };
   $('search').oninput=renderRoster;
   $('search').onkeydown=e=>{if(e.key==='Enter'||e.key==='ArrowDown'){const first=$('roster').querySelector('button');if(first){e.preventDefault();e.key==='Enter'?first.click():first.focus();}}};
-  $('roster').onclick=e=>{const el=e.target.closest('[data-player]');if(el){picker.close();selectPlayer(players.find(p=>p.id===el.dataset.player));}};
-  $('recenter').onclick=()=>{selectPlayer(matches[chosen].player);$('choose').focus();};
+  $('roster').onclick=e=>{const el=e.target.closest('[data-player]');if(el){picker.close();selectPlayer(players.find(p=>p.id===el.dataset.player));saveSelection();}};
+  $('recenter').onclick=()=>{selectPlayer(matches[chosen].player);saveSelection();$('choose').focus();};
   document.addEventListener('click',e=>{
     const match=e.target.closest('[data-rank]');
-    if(match){const map=match.closest('svg');chooseMatch(Number(match.dataset.rank));const group=map?$('map'):$('matches');group.querySelector('[data-rank="'+chosen+'"]').focus({preventScroll:true});return;}
+    if(match){const map=match.closest('svg');chooseMatch(Number(match.dataset.rank));const group=map?$('map'):$('matches');if ($('comparison').getBoundingClientRect().bottom > innerHeight) {
+      $('comparison').focus({preventScroll:true});
+      $('profile').scrollIntoView({block:'start'});
+    } else group.querySelector('[data-rank="'+chosen+'"]').focus({preventScroll:true});
+    return;}
     const term=e.target.closest('[data-term]');
     if(term){const key=term.dataset.term; $('def-title').textContent=words[key][0];$('def-copy').textContent=words[key][1];$('full-def').href='#def-'+key;definition.showModal();}
     if(e.target.closest('.close'))e.target.closest('dialog').close();
@@ -79,7 +102,9 @@
   $('full-def').onclick=e=>{e.preventDefault();const node=document.querySelector($('full-def').getAttribute('href'));definition.close();node.focus();node.scrollIntoView({block:'center'});};
   for(const dialog of [picker,definition])dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();});
   $('terms').innerHTML=Object.entries(words).map(([id,[title,copy]])=>'<dt tabindex="-1" id="def-'+id+'">'+escape(title)+'</dt><dd>'+escape(copy)+'</dd>').join('');
-  $('method-copy').innerHTML='<p>We compare '+players.length+' players who logged at least 750 regular-season minutes in '+season+'. A traded player has one season profile across all teams. The team label shows their last team that season.</p><h3>How a twin earns its score</h3><p>Each stat becomes a '+definitionButton('percentile','percentile')+' among eligible players. For every pair, we take the absolute gap on each stat, multiply by its weight, and add the eight results. A weighted average gap of 10 percentile points earns 90 out of 100. A player compared with themself scores 100.</p><p>The five '+definitionButton('knn','nearest neighbors')+' are the other players with the smallest distances. This exact search can find close matches across the boundaries that fixed clusters would impose.</p><h3>Why these weights?</h3><p>Stats that repeated more reliably between alternating appearances in 2022–23 received more weight. The weights describe repeatability. Basketball judgment guided the choice of eight stats.</p><p>'+features.map(f=>f.label+' '+(100*f.weight).toFixed(1)+'%').join(' · ')+'.</p><h3>Does the model find the same player twice?</h3><p>In a separate 2021–22 check, profiles built from alternating appearances found the same player in the other half’s top five for 264 of 319 players (82.8%). Equal weights found 234 (73.4%). This tests repeatability across games. Human judgments of playstyle remain a separate question.</p><p><a href="'+source+'">Source game logs ↗</a> · <a href="methodology.md">Full research and validation notes</a></p>';
+  $('method-copy').innerHTML='<p>We compare '+players.length+' players who logged at least 750 regular-season minutes in '+season+'. A traded player has one season profile across all teams. The team label shows their last team that season.</p><h3>How a twin earns its score</h3><p>Each stat becomes a '+definitionButton('percentile','percentile')+' among eligible players. For every pair, we take the absolute gap on each stat, multiply by its weight, and add the eight results. A weighted average gap of 10 percentile points earns 90 out of 100. A player compared with themself scores 100.</p><p>The five '+definitionButton('knn','nearest neighbors')+' are the other players with the smallest distances. This exact search can find close matches across the boundaries that fixed clusters would impose.</p><h3>Why these weights?</h3><p>Stats that repeated more reliably between alternating appearances in 2022–23 received more weight. The weights describe repeatability. Basketball judgment guided the choice of eight stats.</p><p>'+features.map(f=>f.label+' '+(100*f.weight).toFixed(1)+'%').join(' · ')+'.</p><h3>Does the model find the same player twice?</h3><p>In a separate 2021–22 check, profiles built from alternating appearances found the same player in the other half’s top five for 264 of 319 players (82.8%). Equal weights found 234 (73.4%). This tests repeatability across games. Among 248 players with comparable starting-position labels, 70.3% of comparable neighbors shared the player’s position, versus 37.0% in the comparison pool. Position is only a rough role check. Human judgments of playstyle remain a separate question.</p><p><a href="'+source+'">Source game logs ↗</a></p>';
   $('limitations').innerHTML='<p>These are statistical twins for one season. A high score describes box-score resemblance. Two players can arrive at the same numbers through different roles, opposing defenses, or shot locations.</p><p>Steals and blocks capture only part of defense. Screens, spacing, matchup difficulty, and off-ball movement are outside these eight measures. Scaling to 36 minutes adjusts for playing time, but pace, teammates, and role still matter.</p><p>The exact order can change. When the two halves of the 2023–24 games were ranked separately, only 1.25 of five other players reappeared on average. Removing one factor kept about 3.0–3.7 of five matches, depending on the factor. Removing assists changed the closest twin for 53.9% of players.</p><p>Every eligible player gets five matches, even when their profile is unusual. This score measures neither talent nor how well a player would replace another on a team.</p>';
-  selectPlayer(players.find(p=>p.name==='Stephen Curry')||players[0]);
+  $('method-copy').insertAdjacentHTML('beforeend','<details id="research"><summary>Research behind the model</summary><p><a href="https://www.basketball-reference.com/about/similar.html">Basketball Reference</a> compares career production through Win Shares. Our season-level rates answer a different question.</p><p><a href="https://arxiv.org/abs/1511.04351">Scott Bruce</a> reduces player-tracking measurements to four dimensions. Our eight dimensions stay individually readable.</p><p><a href="https://arxiv.org/abs/2006.07513">Hu, Yang and Xue</a> compare shot-location patterns. Three-point share captures one part of shot preference in box scores.</p><p><a href="methodology.md" download>Download full methodology (.md)</a></p></details>');
+  window.addEventListener('popstate', restoreSelection);
+  restoreSelection();
 })();
