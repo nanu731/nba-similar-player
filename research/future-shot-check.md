@@ -1,5 +1,7 @@
 # Do 2023–24 twins still take similar shots in 2024–25?
 
+*Historical report for the separate-steals-and-blocks model. See the [current stocks model](stocks-model.md) for updated features, weights and results.*
+
 Freeze the 2023–24 player profiles, weights, position labels and five matches per player. Compare next season’s shot locations using the [pinned 2024–25 export](https://github.com/nanu731/portfolio/tree/7754925f060bc6f810e9f947a6f4c2835c7e9943/public/data/spatial-shot-selection/v4/seasons/2024-25/players). There is no game overlap between the ranking inputs and the outcomes. No 2024–25 box scores are needed for this prospective comparison. This tests persistence of the old pairings through real changes in team, minutes and role. It does not retrain the system on the new season.
 
 The outcome is the percentage of shots from inside 16 feet taken within four feet of the basket. Require 100 charted attempts inside 16 feet for both members, use original shot coordinates, and take the absolute percentage-point gap. For each rule, evaluate its original five across the entire cohort. Discard an uncovered player rather than promoting sixth place. Compute each anchor’s mean among eligible neighbors, then average equally across anchors for which every rule returned a measured opponent. For position-controlled rows, retain only opponents who shared the anchor’s 2023–24 position. Position was not a model input.

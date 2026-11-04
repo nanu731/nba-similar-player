@@ -1,5 +1,7 @@
 # Do eight statistics improve shot-style comparisons?
 
+*Historical report for the separate-steals-and-blocks model. See the [current stocks model](stocks-model.md) for updated features, weights and results.*
+
 We checked three ways to select the five closest players. All three used the same 308 eligible players, percentile scaling, absolute differences and NBA ID tiebreak. One used the eight published reliability weights, one gave all eight statistics equal weight, and one gave assists and rebounds per 36 minutes half the weight each. All weights were fixed before this comparison. The outcome was the difference in the share of shots from inside 16 feet that came from inside four feet. Smaller differences mean more similar short-range shot selection. This outcome was already used for evaluation in an earlier draft; it was never used as an input to the rankings.
 
 | Comparison pool | Common anchors | Reliability-weighted eight | Equal-weight eight | Assists and rebounds | All covered opponents |

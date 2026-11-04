@@ -2,23 +2,37 @@
 
 import csv
 import hashlib
-import json
 import statistics
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from build_model import CSV_HASHES, FIELDS, normalize, distance
+from build_model import CSV_HASHES, normalize, distance
 
 SEASONS = ("2017-18", "2018-19")
 CACHE = Path(sys.argv[1])
-snapshot = json.JSONDecoder().raw_decode(
-    (Path(__file__).resolve().parents[1] / "data" / "data.js")
-    .read_text()
-    .split(" = ", 1)[1]
-)[0]
-weights = [feature["weight"] for feature in snapshot["features"]]
+# Frozen inputs for the original separate-steals-and-blocks experiment.
+FIELDS = [
+    "fieldGoalsAttempted",
+    "freeThrowsAttempted",
+    "assists",
+    "threePointersAttempted",
+    "points",
+    "reboundsTotal",
+    "steals",
+    "blocks",
+]
+weights = [
+    0.1441516024123101,
+    0.1411417742748156,
+    0.1450704409097941,
+    0.1246465503775186,
+    0.07988608792913378,
+    0.14087678754951619,
+    0.09849537760970455,
+    0.12573137893720704,
+]
 games = {season: [] for season in SEASONS}
 for part, digest in enumerate(CSV_HASHES, 1):
     path = CACHE / f"twin-games-{part}.csv"

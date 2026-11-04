@@ -1,5 +1,7 @@
 # Second independent review of NBA Statistical Twins
 
+*Historical report for the separate-steals-and-blocks model. See the [current stocks model](stocks-model.md) for updated features, weights and results.*
+
 Five new AI reviewers assessed features, algorithm and validation independently from a sports analytics research perspective. All five reviewed the revision and approved it for **descriptive, single-season box-score comparisons**. A separate five-agent panel then tested the site as first-time basketball fans. These are simulated expert and usability assessments. The numerical evidence comes from the player data and the executed checks.
 
 | Technical reviewer | Initial features / algorithm / validation | Final features / algorithm / validation | Principal request and response |

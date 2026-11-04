@@ -1,5 +1,7 @@
 # NBA statistical twins
 
+*Historical report for the separate-steals-and-blocks model. See the [current stocks model](stocks-model.md) for updated features, weights and results.*
+
 For a selected player, compare eight regular-season rates against every other qualified player and return the five closest profiles. The question is who produced a similar statistical profile under their own team's conditions. A visually similar move, a defensive assignment or a projected career requires different evidence.
 
 ## Three precedents

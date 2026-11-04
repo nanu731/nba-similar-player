@@ -2,9 +2,9 @@
 
 Open [the explorer](index.html) in a browser, choose an NBA player, and select any of the five matches to see the eight stats side by side. “Find twins for” makes the comparison player the center of the next search. The page runs offline with no install, API key, or server.
 
-The snapshot covers 308 players who logged at least 750 minutes in the 2023–24 regular season. Each player has one profile, including all teams they played for. The exact nearest-neighbor search compares percentile ranks and returns the smallest weighted gaps. A score of 90 means a weighted average gap of 10 percentile points. It is a measure of resemblance, not a probability.
+The snapshot covers 308 players who logged at least 750 minutes in the 2023–24 regular season. Each player has one profile, including all teams they played for. The exact nearest-neighbor search uses stocks (steals plus blocks) and personal fouls per 36 minutes alongside six other rates. It compares percentile ranks and returns the smallest weighted gaps. A score of 90 means a weighted average gap of 10 percentile points. It is a measure of resemblance, not a probability.
 
-The [research and methods](research/methodology.md) explain the eight factors, how the weights were estimated, comparisons with alternative methods, and what the checks can establish. The project uses the typography, colors, and figure conventions of Narayan Lekhi’s sports analytics portfolio.
+The [research and methods](research/stocks-model.md) explain the eight factors, how the weights were estimated, comparisons with alternative methods, and what the checks can establish. The project uses the typography, colors, and figure conventions of Narayan Lekhi’s sports analytics portfolio.
 
 ## File layout
 

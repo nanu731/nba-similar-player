@@ -1,5 +1,7 @@
 # Should turnovers count toward offensive workload?
 
+*Historical report for the separate-steals-and-blocks model. See the [current stocks model](stocks-model.md) for updated features, weights and results.*
+
 **Keep the shooting-workload factor.** Adding turnovers gives a plausible measure of offensive involvement, but the difference in how well matches retain their other statistical similarities was small and sensitive to which players could be observed later.
 
 We compared three rules on two seasons unused in the original fit, model choice, or replication. The shipped rule uses eight factors. The challenger replaces estimated shooting attempts per 36 minutes with estimated shooting attempts plus turnovers per 36, holding the other seven features and all eight weights fixed. The simple baseline gives equal weight to assists and rebounds. The challenger counts both offensive fouls and lost passes as workload and does not measure touches or official usage.

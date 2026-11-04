@@ -1,5 +1,7 @@
 # Draft review record
 
+*Historical report for the separate-steals-and-blocks model. See the [current stocks model](stocks-model.md) for updated features, weights and results.*
+
 Ten independent AI reviewers participated. The technical panel inspected the model, design and evidence. The separate fan panel began with fresh contexts and evaluated the site from the perspective of regular basketball viewers. All five fans inspected rendered screens; two additionally exercised the player picker and comparison flow. Scores are subjective agent assessments, not human-user research or model accuracy. Panels used equal weights across their categories. The same reviewers returned after revisions.
 
 ## Technical panel

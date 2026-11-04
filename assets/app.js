@@ -168,8 +168,8 @@
     ftr: "free-throw attempts per 100 field-goal attempts",
     ts: "true shooting",
     reb: "rebounds per 36 minutes",
-    stl: "steals per 36 minutes",
-    blk: "blocks per 36 minutes",
+    stocks: "steals and blocks combined per 36 minutes",
+    pf: "personal fouls per 36 minutes",
   };
   function statPair(player, i) {
     const f = features[i],

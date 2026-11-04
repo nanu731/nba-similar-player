@@ -52,15 +52,15 @@ FEATURES = [
     ),
     ("reb", "Rebounds per 36 minutes", "Total rebounds per 36 minutes.", "/36"),
     (
-        "stl",
-        "Steals per 36 minutes",
-        "Recorded steals for every 36 minutes played.",
+        "stocks",
+        "Stocks per 36 minutes",
+        "Add the player’s steals and blocks, then scale the total to 36 minutes played. One steal and one block count equally.",
         "/36",
     ),
     (
-        "blk",
-        "Blocks per 36 minutes",
-        "Recorded blocks for every 36 minutes played.",
+        "pf",
+        "Personal fouls per 36 minutes",
+        "Personal fouls committed for every 36 minutes played. This counts fouls committed, not fouls drawn.",
         "/36",
     ),
 ]
@@ -73,6 +73,7 @@ FIELDS = [
     "reboundsTotal",
     "steals",
     "blocks",
+    "foulsPersonal",
 ]
 
 
@@ -90,7 +91,7 @@ def profile(games, threshold):
     minutes = sum(g[3] for g in games)
     if minutes < threshold:
         return None
-    fga, fta, ast, three, pts, reb, stl, blk = map(sum, zip(*(g[4] for g in games)))
+    fga, fta, ast, three, pts, reb, stl, blk, pf = map(sum, zip(*(g[4] for g in games)))
     if fga <= 0:
         return None
     shots = fga + 0.44 * fta
@@ -101,8 +102,8 @@ def profile(games, threshold):
         100 * fta / fga,
         50 * pts / shots,
         36 * reb / minutes,
-        36 * stl / minutes,
-        36 * blk / minutes,
+        36 * (stl + blk) / minutes,
+        36 * pf / minutes,
     ]
 
 

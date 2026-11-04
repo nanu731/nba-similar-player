@@ -94,7 +94,7 @@
             <details class="stability">
               <summary>How stable are these five?</summary>
               <p>
-                Across alternating games, only 1.25 of five matches repeated on
+                Across alternating games, only 1.29 of five matches repeated on
                 average. Treat nearby scores as a group of possible twins.
                 <a href="#limits">See limitations</a>.
               </p>
@@ -191,32 +191,10 @@
               stats.
             </p>
             <p><span id="weight-list"></span>.</p>
-            <h3>Does the model find the same player twice?</h3>
-            <p>
-              In a separate 2021–22 check, profiles built from alternating
-              appearances found the same player in the other half’s top five for
-              264 of 319 players (82.8%). Equal weights found 234 (73.4%). This
-              tests repeatability across games.
-            </p>
+            <h3>Why include personal fouls?</h3>
+            <p>Stocks combine steals and blocks. For the eighth stat, we tested personal fouls per 36 minutes, turnover percentage, and the offensive share of a player’s rebounds. Fouls did best at matching profiles from two different sets of games. In 2021–22, adding fouls found the same player in the top five for 275 of 319 players, versus 268 with seven stats.</p>
             <h3>Do the twins take similar shots?</h3>
-            <p>
-              We kept each 2023–24 shortlist fixed, then checked where the
-              players shot in 2024–25. Among 157 players with comparable
-              same-position matches, the average gap in the share of short shots
-              taken at the rim was 13.5 percentage points. It was 13.2 using
-              eight equal weights and 14.8 using assists and rebounds alone.
-              Both eight-stat versions helped on this shooting measure. The
-              repeatability weights did not beat equal weights here.
-            </p>
-            <h3>What if a player changes roles?</h3>
-            <p>
-              In two earlier seasons, about one of five names repeated when we
-              compared the first part of the season with the last. The original
-              choices still had more similar later stats than players picked
-              from assists and rebounds alone. Counting turnovers toward shot
-              workload gave inconsistent results, so we kept shooting attempts
-              and foul-line trips as the workload measure.
-            </p>
+            <p>We checked the 2023–24 matches against next season’s shot locations. Among 155 players with comparable same-position matches, the share of short shots taken at the rim differed by 12.8 percentage points on average, compared with 12.4 with equal weights and 14.6 using assists and rebounds alone.</p>
             <p><a id="source-link">Source game logs ↗</a></p>
             <details id="research">
               <summary>Research behind the model</summary>
@@ -239,7 +217,7 @@
                 part of shot preference in box scores.
               </p>
               <p>
-                <a href="research/methodology.md" download
+                <a href="research/stocks-model.md" download
                   >Download full methodology (.md)</a
                 >
               </p>
@@ -259,18 +237,15 @@
             through different roles, opposing defenses, or shot locations.
           </p>
           <p>
-            Steals and blocks capture only part of defense. Screens, spacing,
+            Stocks count steals and blocks equally. Players can have the same rate through different mixes of those events. Fouls count whistles against the player. Screens, spacing,
             matchup difficulty, and off-ball movement are outside these eight
             measures. Scaling to 36 minutes adjusts for playing time, but pace,
             teammates, and role still matter.
           </p>
           <p>
             The exact order can change. When the two halves of the 2023–24 games
-            were ranked separately, only 1.25 of five other players reappeared
-            on average. Removing one factor kept about 3.0–3.7 of five matches,
-            depending on the factor. Removing assists changed the closest twin
-            for 53.9% of players.
-          </p>
+            were ranked separately, only 1.29 of five other players reappeared
+            on average. </p>
           <p>
             Every eligible player gets five matches, even when their profile is
             unusual. This score measures neither talent nor how well a player
