@@ -2,6 +2,7 @@
 import argparse
 import bisect
 import csv
+import hashlib
 import json
 import math
 import random
@@ -11,6 +12,11 @@ from collections import defaultdict
 from pathlib import Path
 
 REV = 'a5f108b5b1f08074d78b9e8e901926a9ce4c06c5'
+CSV_HASHES = [
+    'ca9636d08c577e3d752f69e32f90b173f4c3374c15f4dc8494b655049fdfc557',
+    '5643af8a9f15ce3540dced759375ca79e77c71644e23270136f23b7a57fc182d',
+    '65a01fee3df865a272e578cf4b365dce7dbc62eef2ce6f15f0844cf6694ef375',
+]
 SOURCE = 'https://github.com/NocturneBear/NBA-Data-2010-2024'
 FEATURES = [
     ('load','Shot workload','Shot load','Estimated shooting attempts per 36 minutes, including trips to the foul line.','/36'),
@@ -70,6 +76,8 @@ def main():
         path=cache/f'twin-games-{n}.csv'
         if not path.exists():
             urllib.request.urlretrieve(f'https://raw.githubusercontent.com/NocturneBear/NBA-Data-2010-2024/{REV}/regular_season_box_scores_2010_2024_part_{n}.csv',path)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != CSV_HASHES[n-1]:
+            raise ValueError(f'{path} differs from the pinned source. Use an empty cache directory.')
         with path.open() as f:
             for r in csv.DictReader(f):
                 if r['season_year'] not in seasons or not r['minutes'] or not r['gameId'].zfill(10).startswith('002'): continue
