@@ -2,7 +2,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 global.window = global;
-require('./data.js');
+require('../data/data.js');
+require('../assets/model.js');
 
 const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
 const rounded = n => Number(n.toFixed(3));

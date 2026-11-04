@@ -16,4 +16,4 @@ Smaller gaps indicate more similar shooting locations. Within position, learned 
 
 Of 308 original players, 226 had the required future shooting sample. The same-position evaluation retained 451, 439 and 413 pairs for the weighted, equal and two-stat rules respectively across its 157 common anchors. The remaining sample favors players who stayed in the league and took enough shots. Anchors share opponents, and differences between methods are descriptive. One shooting tendency cannot measure defensive or overall playstyle resemblance.
 
-To reproduce, run `node check-shot-style.cjs PATH_TO_EXPORT/2024-25/players`. Supply a final argument of `G`, `F` or `C` for the role-specific rows. The reference portfolio directory has Git tree ID `f20ef903d3fbeddecb42aaf618e114bd7b8c238d`.
+To reproduce, run `node scripts/check-shot-style.cjs PATH_TO_EXPORT/2024-25/players`. Supply a final argument of `G`, `F` or `C` for the role-specific rows. The reference portfolio directory has Git tree ID `f20ef903d3fbeddecb42aaf618e114bd7b8c238d`.

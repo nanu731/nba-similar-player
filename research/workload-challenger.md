@@ -15,4 +15,4 @@ Each anchor receives equal weight. Keep the original five even when some peers a
 
 The challenger reduced the later turnover gap in both samples (23.650 to 23.442 and 22.621 to 21.938). Offensive rebounding-share gaps barely moved (24.262 to 24.221 and 23.452 to 23.451). Among reserves who started under half their early appearances, the main gaps improved by 0.06 and 0.21 points (121 and 120 anchors); among starters, they improved by 0.08 and worsened by 0.14. This is a retrospective diagnostic, with some players present across both years. It does not establish that the original factor is universally optimal or that ranks predict future teammates' play.
 
-Reproduce with `python3 workload-challenger.py /tmp` where the directory contains the three pinned game logs used by the builder. The experiment checks the source hashes and uses the shipped fixed weights learned from 2022–23.
+Reproduce with `python3 scripts/workload-challenger.py /tmp` where the directory contains the three pinned game logs used by the builder. The experiment checks the source hashes and uses the shipped fixed weights learned from 2022–23.

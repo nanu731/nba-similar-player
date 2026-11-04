@@ -177,8 +177,8 @@ def main():
     validation['replication']=dict(weighted=retrieval(a,b,weights),equal=retrieval(a,b,[1/8]*8),rms=retrieval(a,b,weights,rms))
     features=[dict(zip(['key','label','short','definition','unit'],f),weight=w,reliability=r) for f,w,r in zip(FEATURES,weights,reliability)]
     result=dict(season='2023–24',source=f'{SOURCE}/tree/{REV}',features=features,players=players,validation=validation)
-    root=Path(__file__).resolve().parent
-    (root/'data.js').write_text('window.NBA_DATA = '+json.dumps(result,ensure_ascii=False,separators=(',',':'))+';\n'+(root/'model.js').read_text())
+    root=Path(__file__).resolve().parents[1]
+    (root/'data'/'data.js').write_text('window.NBA_DATA = '+json.dumps(result,ensure_ascii=False,separators=(',',':'))+';\n')
     print(len(players),validation)
     print([(f['short'],round(f['weight']*100,2)) for f in features])
 

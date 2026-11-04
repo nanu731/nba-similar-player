@@ -1,4 +1,4 @@
-"""Fixed historical backtest. Run python3 workload-challenger.py /tmp after caching the pinned logs."""
+"""Fixed historical backtest. Run python3 scripts/workload-challenger.py /tmp after caching the pinned logs."""
 import csv
 import hashlib
 import json
@@ -12,7 +12,7 @@ from build_model import CSV_HASHES, FIELDS, normalize, distance
 
 SEASONS = ('2017-18', '2018-19')
 CACHE = Path(sys.argv[1])
-snapshot = json.JSONDecoder().raw_decode(Path(__file__).with_name('data.js').read_text().split(' = ', 1)[1])[0]
+snapshot = json.JSONDecoder().raw_decode((Path(__file__).resolve().parents[1]/'data'/'data.js').read_text().split(' = ', 1)[1])[0]
 weights = [feature['weight'] for feature in snapshot['features']]
 games = {season: [] for season in SEASONS}
 for part, digest in enumerate(CSV_HASHES, 1):

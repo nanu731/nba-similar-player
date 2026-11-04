@@ -1,7 +1,8 @@
 // Independent checks on the actual browser snapshot. Run with node audit-model.cjs.
 const assert = require('node:assert/strict');
 global.window = global;
-require('./data.js');
+require('../data/data.js');
+require('../assets/model.js');
 const {players, features} = NBA_DATA;
 const mean = xs => xs.reduce((sum, x) => sum + x, 0) / xs.length;
 assert.equal(new Set(players.map(p => p.id)).size, players.length);

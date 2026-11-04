@@ -8,7 +8,7 @@ async function exercise(browser, width) {
   const page = await browser.newPage({ viewport: { width, height: 840 } });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto(process.argv[2] || pathToFileURL(path.join(__dirname, 'index.html')).href);
+  await page.goto(process.argv[2] || pathToFileURL(path.join(__dirname, '..', 'index.html')).href);
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.locator('.match').count(), 5);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
