@@ -26,6 +26,26 @@ async function exercise(browser, width) {
   await page.locator('.stats-table .term').first().click();
   await page.locator('#full-def').click();
   assert.equal(await page.evaluate(() => document.activeElement.id.startsWith('def-')), true);
+  // Find an actual pair that rounds to the same tenth, then verify independent controls.
+  const testCase = await page.evaluate(() => {
+    for (const player of NBA_DATA.players) {
+      const nearest = NBA_MODEL.rank(player).slice(0, 5);
+      const i = nearest.findIndex((m, i) => i > 0 && m.score.toFixed(1) === nearest[i-1].score.toFixed(1));
+      if (i > 0) return { name: player.name, i, twin: nearest[i].player.name };
+    }
+  });
+  assert.ok(testCase);
+  await page.locator('#choose').click();
+  await page.locator('#search').fill(testCase.name);
+  await page.locator('#search').press('Enter');
+  const choices = page.locator('#map .map-choice');
+  const labels = await choices.locator('.map-score').allTextContents();
+  assert.notEqual(labels[testCase.i].split(' · ')[1], labels[testCase.i-1].split(' · ')[1]);
+  const hit = choices.nth(testCase.i).locator('.label-hit');
+  const target = await hit.boundingBox();
+  assert.ok(target.width >= 44 && target.height >= 44);
+  await hit.click();
+  assert.ok((await page.locator('#comparison').innerText()).includes(testCase.twin));
   assert.deepEqual(errors, []);
   await page.close();
   console.log('Player selection, ranking, sharing, Back and definitions passed at '+width+'px.');

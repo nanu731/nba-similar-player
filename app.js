@@ -20,7 +20,11 @@
   let anchor, matches, chosen;
   function selectPlayer(p, matchId) {
     anchor = p;
-    matches = NBA_MODEL.rank(p).slice(0,5);
+    const ranked = NBA_MODEL.rank(p);
+    matches = ranked.slice(0,5);
+    const middle = ranked[Math.floor(ranked.length/2)];
+    const margin = matches[4].score - ranked[5].score;
+    $('score-context').textContent = 'For '+p.name+', the middle score across all '+ranked.length+' other players is '+middle.score.toFixed(1)+'/100. Fifth and sixth place are '+(margin < .05 ? 'less than 0.1' : margin.toFixed(1))+' points apart.';
     chosen = Math.max(0, matches.findIndex(entry => entry.player.id === matchId));
     $('selected').textContent = p.name;
     $('selection-meta').textContent = p.team+' · '+season+' · '+p.minutes.toLocaleString()+' minutes';
@@ -48,22 +52,37 @@
     saveSelection();
     $('announce').textContent = 'Comparing '+anchor.name+' with '+matches[i].player.name+'.';
   }
+  function scoreLabel(index) {
+    // Resolve rounding collisions only when the displayed score needs another digit.
+    const score = matches[index].score;
+    for (let digits = 1; digits < 6; digits++) {
+      const label = score.toFixed(digits);
+      if (matches.every((m,i) => i === index || m.score === score || m.score.toFixed(digits) !== label)) return label;
+    }
+    return score.toFixed(6);
+  }
   function drawMap() {
-    const points = [[174,46],[350,49],[407,150],[258,205],[96,148]];
-    const middle = [256,117];
-    const nameParts = anchor.name.split(' ');
-    const familyName = /^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(nameParts.at(-1)) ? nameParts.slice(-2).join(' ') : nameParts.at(-1);
-    const spokes = points.map(([x,y])=>'<path d="M256 117L'+x+' '+y+'"/>').join('');
-    const nodes = matches.map(({player}, i) => {
-      const [x,y] = points[i], active = i===chosen;
-      return '<g data-rank="'+i+'" role="button" tabindex="0" aria-label="Compare number '+(i+1)+', '+escape(player.name)+'" aria-pressed="'+active+'" class="'+(active?'active':'')+'"><circle cx="'+x+'" cy="'+y+'" r="24" fill="transparent"/><circle class="target '+(active?'chosen':'')+'" cx="'+x+'" cy="'+y+'" r="14"/><text class="rank" x="'+x+'" y="'+y+'">'+(i+1)+'</text></g>';
+    const cx = 210, cy = 149, radius = 94;
+    const labels = [[210,35],[348,99],[315,253],[105,253],[72,99]];
+    const rings = [90,80,70].map(score =>
+      '<circle cx="'+cx+'" cy="'+cy+'" r="'+radius*(100-score)/30+'"/>').join('');
+    const nodes = matches.map(({player,score},i) => {
+      const angle = (-90+i*72)*Math.PI/180;
+      const dx = Math.cos(angle), dy = Math.sin(angle);
+      const r = radius*(100-score)/30;
+      const x = cx+r*dx, y = cy+r*dy;
+      const [lx,ly] = labels[i], active = i === chosen;
+      const name = player.name.split(' '), first = name.shift(), rest = name.join(' ');
+      const mark = active ? '<path d="M'+x+' '+(y-5)+'l5 5 -5 5 -5 -5Z"/>' : '<circle cx="'+x+'" cy="'+y+'" r="4"/>';
+      return '<g data-rank="'+i+'" role="button" tabindex="0" aria-label="Compare number '+(i+1)+', '+escape(player.name)+', score '+scoreLabel(i)+'" aria-pressed="'+active+'" class="map-choice '+(active?'active':'')+'"><line class="spoke" x1="'+cx+'" y1="'+cy+'" x2="'+(cx+radius*dx)+'" y2="'+(cy+radius*dy)+'"/><g class="score-mark">'+mark+'</g><rect class="label-hit" x="'+(lx-65)+'" y="'+(ly-36)+'" width="130" height="75" rx="6"/><text x="'+lx+'" y="'+(ly-10)+'" class="map-name">'+escape(first)+'</text><text x="'+lx+'" y="'+(ly+5)+'" class="map-name">'+escape(rest)+'</text><text class="map-score" x="'+lx+'" y="'+(ly+22)+'">#'+(i+1)+' · '+scoreLabel(i)+'</text></g>';
     }).join('');
-    $('map').innerHTML = '<svg viewBox="0 0 510 232" role="group" aria-label="Ranked twin map around '+escape(anchor.name)+'"><g stroke="#a4b698" stroke-width="1" fill="none" opacity=".42"><rect x="10" y="10" width="490" height="211"/><path d="M256 10v211M10 80h58v71H10m490-71h-58v71h58M10 35a90 90 0 0 1 0 161m490-161a90 90 0 0 0 0 161"/><circle cx="256" cy="117" r="56"/><circle cx="68" cy="116" r="24"/><circle cx="442" cy="116" r="24"/></g><g stroke="#d0be9e" stroke-dasharray="3 5" opacity=".72">'+spokes+'</g><rect x="190" y="95" width="132" height="44" rx="22" fill="#f2e9ce"/><text x="'+middle[0]+'" y="115" text-anchor="middle" fill="#14532d" font-size="17" font-family="Fraunces,Georgia" font-weight="650">'+escape(familyName)+'</text><text x="256" y="130" text-anchor="middle" fill="#14532d" font-size="8.5" font-family="Plex,monospace" letter-spacing="1">YOUR PICK</text>'+nodes+'</svg>';
+    $('map-anchor').textContent = 'At center · '+anchor.name;
+    $('map').innerHTML = '<svg viewBox="0 0 420 292" role="group" aria-label="Similarity scores around '+escape(anchor.name)+'"><g class="court"><path d="M4 12v266h412V12ZM4 116h37v58H4m412-58h-37v58h37"/><circle cx="41" cy="145" r="18"/><circle cx="379" cy="145" r="18"/></g><g class="rings">'+rings+'</g>'+nodes+'<g class="pivot" aria-hidden="true"><circle cx="'+cx+'" cy="'+cy+'" r="5"/><path d="M202 149h16m-8-8v16"/></g></svg>';
   }
   function render() {
     const {player:rival} = matches[chosen];
     drawMap();
-    $('matches').innerHTML = matches.map(({player,score},i)=>'<li><button type="button" class="match" data-rank="'+i+'" aria-pressed="'+(chosen===i)+'" aria-controls="profile"><span class="number">'+String(i+1).padStart(2,'0')+'</span><span><span class="player">'+escape(player.name)+'</span><span class="sub">'+escape(player.team)+(i===0?' · Closest twin':'')+'</span></span><span class="score">'+score.toFixed(1)+'<small>/100</small></span></button></li>').join('');
+    $('matches').innerHTML = matches.map(({player,score},i)=>'<li><button type="button" class="match" data-rank="'+i+'" aria-pressed="'+(chosen===i)+'" aria-controls="profile"><span class="number">'+String(i+1).padStart(2,'0')+'</span><span><span class="player">'+escape(player.name)+'</span><span class="sub">'+escape(player.team)+(i===0?' · Closest twin':'')+'</span></span><span class="score">'+scoreLabel(i)+'<small>/100</small></span></button></li>').join('');
     const diffs = features.map((f,i)=>({f,i,gap:Math.abs(anchor.p[i]-rival.p[i])})).sort((a,b)=>a.gap-b.gap);
     $('comparison').textContent = anchor.name+' & '+rival.name;
     $('insight').innerHTML = 'They line up most closely in '+definitionButton(diffs[0].f.key,diffs[0].f.label.toLowerCase())+'. Their biggest gap is '+definitionButton(diffs.at(-1).f.key,diffs.at(-1).f.label.toLowerCase())+'.';
