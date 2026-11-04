@@ -85,3 +85,20 @@ Starting position was never a ranking input. For each player with ten or more st
 For a separate shooting-style check we used original shot coordinates from the portfolio’s [pinned 2023–24 spatial export](https://github.com/nanu731/portfolio/tree/fd4b6d6ebdd291722f5a8ba0cba211a9bb45e924/public/data/spatial-shot-selection/v4/seasons/2023-24/players). Among attempts within 16 feet, what share came from within four feet of the basket? Neither shot coordinates nor this distribution within short two-pointers was used to select the matches. Require at least 100 charted attempts inside 16 feet for both players. We evaluated the original five, without replacing any uncovered matches. Across 261 anchors and 1,200 measured neighbor pairs, that share differed by **12.1 percentage points**, versus **16.2** when compared with all covered opponents. Both means weight each anchor equally. Shot geography is one observable aspect of playstyle. This check does not establish agreement on off-ball movement, play calls, or defensive assignments. To reproduce, run `node check-shot-style.cjs PATH_TO_EXPORT/2023-24/players`.
 
 The [weight sensitivity audit](audit-model.cjs) recomputes the full rankings after dropping each input. Depending on which stat is removed, 3.03 to 3.66 of the original five remain on average. Removing assists changes the nearest match for 53.9% of anchors. For 306 players who logged 375 minutes in each alternating sample, the page also gives the number of other-player matches repeated across the two samples. Two players did not meet both minimums.
+
+## Basketball position check
+
+Each qualifying player's most common listed starting position supplies a coarse role label, with at least ten starts and a unique leading position required. Starting position is withheld from the model. We preselected an equal-weight two-stat baseline (assists and rebounds per 36) for its natural distinction between guards and bigs. For both rules, rank the full pool first, discard unlabeled neighbors only when measuring agreement, then average the same-position fraction equally across anchors. The pool comparator uses all labeled opponents of each anchor. The 248 labeled anchors cover 80.5% of the 308-player cohort. Coverage favors starters. Position agreement cannot validate two players' actual film-level similarity.
+
+| Starting role | Anchors | Eight traits | Assists and rebounds | Entire labeled pool | Labeled pairs, eight traits / two traits |
+|---|---:|---:|---:|---:|---:|
+| Guard | 97 | 76.2% | 72.1% | 38.9% | 411 / 414 |
+| Forward | 108 | 66.4% | 62.9% | 43.3% | 445 / 419 |
+| Center | 43 | 66.7% | 67.7% | 17.0% | 166 / 167 |
+| All | 248 | 70.3% | 67.3% | 37.0% | 1,022 / 1,000 |
+
+The eight-trait model gains about three percentage points overall on this coarse measure. The simple two-trait baseline does slightly better for centers. Of 1,240 possible directed neighbor pairs, labels were available for 82.4% under the full model and 80.6% under the baseline. The comparison is descriptive, with different neighbors and some shared players.
+
+## Uncertainty for each pair
+
+For each of 200 resampled seasons (seed 202324), independently draw each qualified player's original number of appearances with replacement. Keep the eight statistics from each game together. Recompute rates, league percentile ranks and each player's top five with the original 2022–23 weights. The number beside a pairing counts how many resampled lists still contained that player. The eligible cohort stays fixed, so this measures sensitivity to the mix of games within that season, conditional on qualification. It does not capture new teams, new roles, shared game-level shocks or whether a scout would endorse the comparison. A result near 100 of 200 has about 3.5 percentage points of Monte Carlo standard error. The separate alternating-game check counts overlap between two half-season lists, a different statistic.
