@@ -20,16 +20,16 @@ The [pinned box-score snapshot](https://github.com/NocturneBear/NBA-Data-2010-20
 
 With M minutes played, FGA field-goal attempts, and FTA free-throw attempts, estimated shooting attempts S = FGA + 0.44 × FTA. True shooting uses this conventional approximation. Free-throw pressure is reported per 100 field-goal attempts. Definitions follow the [NBA statistics glossary](https://www.nba.com/stats/help/glossary).
 
-| Dimension | Rate | Basketball interpretation | Split-half correlation | Distance weight |
-|---|---|---|---:|---:|
-| Shot workload | 36 × S / M | Offensive shooting responsibility | .969 | 14.42% |
-| Playmaking | 36 × AST / M | Passing that directly produces baskets | .948 | 14.11% |
-| Three-point tendency | 100 × 3PA / FGA | Perimeter shot preference | .975 | 14.51% |
-| Free-throw pressure | 100 × FTA / FGA | Frequency of reaching the line relative to shot attempts | .837 | 12.46% |
-| Scoring efficiency | 100 × PTS / (2 × S) | Points generated per estimated shooting attempt | .537 | 7.99% |
-| Rebounding | 36 × REB / M | Work on the glass | .947 | 14.09% |
-| Ball disruption | 36 × STL / M | Recorded takeaways | .662 | 9.85% |
-| Shot blocking | 36 × BLK / M | Recorded shot rejections | .845 | 12.57% |
+| Dimension | Rate | Split-half correlation | Distance weight |
+|---|---|---:|---:|
+| Estimated shooting attempts per 36 minutes | 36 × S / M | .969 | 14.42% |
+| Assists per 36 minutes | 36 × AST / M | .948 | 14.11% |
+| Three-point attempt share | 100 × 3PA / FGA | .975 | 14.51% |
+| Free throws per 100 field-goal attempts | 100 × FTA / FGA | .837 | 12.46% |
+| True shooting percentage | 100 × PTS / (2 × S) | .537 | 7.99% |
+| Rebounds per 36 minutes | 36 × REB / M | .947 | 14.09% |
+| Steals per 36 minutes | 36 × STL / M | .662 | 9.85% |
+| Blocks per 36 minutes | 36 × BLK / M | .845 | 12.57% |
 
 Split each player's 2022–23 appearances chronologically into odd and even games. Require 375 minutes in each half, rank each statistic separately in each half, and calculate the Pearson correlation between those ranks (Spearman correlation). For each feature use its positive correlation divided by the sum of all positive correlations. The training cohort has **312 players**. This makes weights reproducible and discounts noisier features without fitting many parameters. Repeatability and basketball importance are different properties. Shooting workload omits possessions used by turnovers and should not be read as official usage percentage.
 
@@ -37,7 +37,7 @@ Split each player's 2022–23 appearances chronologically into odd and even game
 
 Map each season rate to a 0–100 percentile among qualified players. For ascending ranks starting at zero, percentile = 100 × average tied rank / (N − 1). Higher means more of that statistic. Compare directly by exact nearest-neighbor search. For each feature multiply the absolute percentile gap by its weight, sum the eight terms, then subtract the result from 100. A ten-point weighted gap gives 90. Identical profiles receive 100, including a player compared with himself. Exclude the selected player from the returned list. Resolve exact distance ties by NBA ID. Score all players at full precision before formatting for display.
 
-K-means answers which broad group a profile belongs to. Restricting search to one cluster can hide a closer player across its boundary. Exact search across 307 alternatives needs neither preassigned clusters nor an approximate index. A weighted mean absolute gap has an additive explanation and limits the influence of a single noisy dimension compared with a squared-gap distance. An archetype here is an interpretation of an observed profile or neighborhood. No supervised role labels were used.
+K-means answers which broad group a profile belongs to. Restricting search to one cluster can hide a closer player across its boundary. Exact search across 307 alternatives needs neither preassigned clusters nor an approximate index. A weighted mean absolute gap has an additive explanation and limits the influence of a single noisy dimension compared with a squared-gap distance.
 
 ## Checks and limitations
 

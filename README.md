@@ -6,6 +6,10 @@ The snapshot covers 308 players who logged at least 750 minutes in the 2023–24
 
 The [research and methods](research/methodology.md) explain the eight factors, how the weights were estimated, comparisons with alternative methods, and what the checks can establish. The project uses the typography, colors, and figure conventions of Narayan Lekhi’s sports analytics portfolio.
 
+## File layout
+
+Open `index.html` to use the site. The `assets/` folder holds the interface and ranking code, and `data/` holds the generated player snapshot. The data builder and research experiments live in `scripts/`, verification in `tests/`, and the written methods and reviews in `research/`. Run the commands below from the repository root.
+
 ## Reproduce the analysis
 
 The browser snapshot is committed. To regenerate it, run `python3 scripts/build_model.py /tmp/nba-twins-cache` with Python 3 and internet access. The script downloads pinned game logs and caches them. Run `node tests/audit-model.cjs` with Node 22+ to verify every ranked pair and measure how often removing one feature changes the top five. The website itself has no runtime dependencies.

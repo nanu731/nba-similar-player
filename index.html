@@ -1,13 +1,322 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f2e9ce"><title>NBA Statistical Twins | Narayan Lekhi</title><meta name="description" content="Find the five NBA players whose statistical profiles most closely resemble your pick. Explore eight facets of their game."><link rel="icon" href="assets/nsl.svg"><link rel="stylesheet" href="assets/style.css"><script defer src="data/data.js"></script><script defer src="assets/model.js"></script><script defer src="assets/app.js"></script></head>
-<body><a class="skip" href="#explorer">Skip to player explorer</a><header><div class="wrap mast"><a class="brand" href="https://www.nslanalytics.com/"><img src="assets/nsl.svg" width="56" height="32" alt="">Narayan Lekhi</a><nav aria-label="On this page"><a href="#explorer">Explorer</a><a href="#method">Method</a><a href="#definitions">Definitions</a></nav></div></header>
-<main><section class="wrap intro"><div class="eyebrow"><span class="line"></span>2023–24 NBA season <span aria-hidden="true">/</span> Player explorer</div><h1>NBA Statistical <i>Twins.</i></h1><p>Find the five NBA players whose box-score stats most closely resemble your pick’s.</p></section>
-<section id="explorer" class="wrap"><div class="controls"><div><span class="kicker">Selected player</span><h2 id="selected">Player explorer</h2><span id="selection-meta"></span></div><button class="solid" id="choose" type="button" disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>Change player</button></div>
-<noscript>Enable JavaScript to explore player matches.</noscript><p id="error" hidden>Player data could not be loaded. Reopen the project with all its files, then refresh.</p>
-<div class="exploregrid"><figure class="map"><figcaption><span class="kicker">Figure 01</span><h2>Twin map</h2><span id="map-anchor"></span><p>Closer dots mean closer matches. The angle carries no meaning.</p></figcaption><div id="map"></div><p>Choose any name on the court to compare both players.</p></figure>
-<section class="ranking"><div class="kicker">Match report</div><h2 id="rank-title" tabindex="-1">Five closest players</h2><p class="intro-small">Tap a name to compare. A higher <button class="term" data-term="score">score</button> means a closer match.</p><ol id="matches"></ol><p class="rank-note" id="ranking-margin"></p><details class="stability"><summary>How stable are these five?</summary><p>Across alternating games, only 1.25 of five matches repeated on average. Treat nearby scores as a group of possible twins. <a href="#limits">See limitations</a>.</p><p id="score-context"></p></details><p class="rank-note" id="player-stability"></p></section></div>
-<section class="profile" id="profile"><div class="compare-nav"><a href="#rank-title">↑ All five matches</a><button id="next-match">Next match →</button></div><div class="kicker" id="compare-context">Head to head</div><h2 id="comparison" tabindex="-1">Compare their profiles</h2><p id="insight"></p><details class="stability"><summary>What drove the score?</summary><p id="score-loss"></p></details><p id="pair-stability" class="chart-note"></p><div class="profile-actions"><div id="key"></div><button id="recenter" class="outline" hidden></button></div><div id="stats"></div><a class="back-matches" href="#rank-title">↑ Back to the five matches</a></section></section>
-<section id="method" class="method"><div class="wrap method-grid"><div><div class="kicker">Field notes / 01</div><h2>How the model works</h2></div><div id="method-copy"></div></div></section>
-<section id="limits" class="wrap notes"><div><div class="kicker">Field notes / 02</div><h2>Limitations</h2></div><div id="limitations"></div></section>
-<section id="definitions" class="wrap notes"><div><div class="kicker">Field notes / 03</div><h2>Definitions</h2></div><dl id="terms"></dl></section></main><footer><div class="wrap"><span>NBA Statistical Twins</span><a href="https://www.nslanalytics.com/projects/">More portfolio projects ↗</a></div></footer>
-<dialog id="picker" aria-labelledby="pick-title"><div class="dialog-header"><h2 id="pick-title">Choose a player</h2><button class="close" aria-label="Close player list">×</button></div><label for="search">Search by player name</label><input id="search" type="search" placeholder="Type a name…" autocomplete="off"><p id="count" role="status"></p><div id="roster"></div></dialog>
-<dialog id="definition" aria-labelledby="def-title"><div class="dialog-header"><h2 id="def-title"></h2><button class="close" aria-label="Close definition">×</button></div><p id="def-copy"></p><a id="full-def" href="#definitions">Read full definition ↓</a></dialog><div id="announce" class="sr" role="status"></div></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2e9ce" />
+    <title>NBA Statistical Twins | Narayan Lekhi</title>
+    <meta
+      name="description"
+      content="Find the five NBA players whose statistical profiles most closely resemble your pick. Explore eight facets of their game."
+    />
+    <link rel="icon" href="assets/nsl.svg" />
+    <link rel="stylesheet" href="assets/style.css" />
+    <script defer src="data/data.js"></script>
+    <script defer src="assets/model.js"></script>
+    <script defer src="assets/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#explorer">Skip to player explorer</a>
+    <header>
+      <div class="wrap mast">
+        <a class="brand" href="https://www.nslanalytics.com/"
+          ><img src="assets/nsl.svg" width="56" height="32" alt="" />Narayan
+          Lekhi</a
+        >
+        <nav aria-label="On this page">
+          <a href="#explorer">Explorer</a><a href="#method">Method</a
+          ><a href="#definitions">Definitions</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="wrap intro">
+        <div class="eyebrow">
+          <span class="line"></span>2023–24 NBA season
+          <span aria-hidden="true">/</span> Player explorer
+        </div>
+        <h1>NBA Statistical <i>Twins.</i></h1>
+        <p>
+          Find the five NBA players whose box-score stats most closely resemble
+          your pick’s.
+        </p>
+      </section>
+      <section id="explorer" class="wrap">
+        <div class="controls">
+          <div>
+            <span class="kicker">Selected player</span>
+            <h2 id="selected">Player explorer</h2>
+            <span id="selection-meta"></span>
+          </div>
+          <button class="solid" id="choose" type="button" disabled>
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="10" cy="10" r="6" />
+              <path d="m15 15 6 6" /></svg
+            >Change player
+          </button>
+        </div>
+        <noscript>Enable JavaScript to explore player matches.</noscript>
+        <p id="error" hidden>
+          Player data could not be loaded. Reopen the project with all its
+          files, then refresh.
+        </p>
+        <div class="exploregrid">
+          <figure class="map">
+            <figcaption>
+              <span class="kicker">Figure 01</span>
+              <h2>Twin map</h2>
+              <span id="map-anchor"></span>
+              <p>
+                Closer dots mean closer matches. The angle carries no meaning.
+              </p>
+            </figcaption>
+            <div id="map"></div>
+            <p>Choose any name on the court to compare both players.</p>
+          </figure>
+          <section class="ranking">
+            <div class="kicker">Match report</div>
+            <h2 id="rank-title" tabindex="-1">Five closest players</h2>
+            <p class="intro-small">
+              Tap a name to compare. A higher
+              <button class="term" data-term="score">score</button> means a
+              closer match.
+            </p>
+            <ol id="matches"></ol>
+            <p class="rank-note" id="ranking-margin"></p>
+            <details class="stability">
+              <summary>How stable are these five?</summary>
+              <p>
+                Across alternating games, only 1.25 of five matches repeated on
+                average. Treat nearby scores as a group of possible twins.
+                <a href="#limits">See limitations</a>.
+              </p>
+              <p id="score-context"></p>
+            </details>
+            <p class="rank-note" id="player-stability"></p>
+          </section>
+        </div>
+        <section class="profile" id="profile">
+          <div class="compare-nav">
+            <a href="#rank-title">↑ All five matches</a
+            ><button id="next-match">Next match →</button>
+          </div>
+          <div class="kicker" id="compare-context">Head to head</div>
+          <h2 id="comparison" tabindex="-1">Compare their profiles</h2>
+          <p id="insight"></p>
+          <details class="stability">
+            <summary>What drove the score?</summary>
+            <p id="score-loss"></p>
+          </details>
+          <p id="pair-stability" class="chart-note"></p>
+          <div class="profile-actions">
+            <div id="key"></div>
+            <button id="recenter" class="outline" hidden></button>
+          </div>
+          <div id="stats">
+            <table class="stats-table">
+              <thead>
+                <tr>
+                  <th scope="col">Statistic</th>
+                  <th class="axis" scope="col">League standing</th>
+                  <th scope="col" id="anchor-column"></th>
+                  <th scope="col" id="match-column"></th>
+                </tr>
+              </thead>
+              <tbody id="stat-rows"></tbody>
+            </table>
+            <p class="chart-note">
+              League standing is the
+              <button class="term" data-term="percentile">percentile</button>
+              among eligible players.
+              <span class="wide-note"
+                >Marks run from low (left) to high (right).</span
+              >
+              Rates
+              <button class="term" data-term="per36">per 36 minutes</button>
+              adjust for playing time.
+            </p>
+          </div>
+          <a class="back-matches" href="#rank-title"
+            >↑ Back to the five matches</a
+          >
+        </section>
+      </section>
+      <section id="method" class="method">
+        <div class="wrap method-grid">
+          <div>
+            <div class="kicker">Field notes / 01</div>
+            <h2>How the model works</h2>
+          </div>
+          <div>
+            <p>
+              We compare <span id="cohort-size"></span> players who logged at
+              least 750 regular-season minutes in
+              <span id="cohort-season"></span>. A traded player has one season
+              profile across all teams. The team label shows their last team
+              that season.
+            </p>
+            <h3>How a twin earns its score</h3>
+            <p>
+              Each stat becomes a
+              <button type="button" class="term" data-term="percentile">
+                percentile
+              </button>
+              among eligible players. For every pair, we take the absolute gap
+              on each stat, multiply by its weight, and add the eight results. A
+              weighted average gap of 10 percentile points earns 90 out of 100.
+              A player compared with themself scores 100.
+            </p>
+            <p>
+              The five
+              <button type="button" class="term" data-term="knn">
+                nearest neighbors
+              </button>
+              are the other players with the smallest distances. This exact
+              search can find close matches across the boundaries that fixed
+              clusters would impose.
+            </p>
+            <h3>Why these weights?</h3>
+            <p>
+              Stats that repeated more reliably between alternating appearances
+              in 2022–23 received more weight. The weights describe
+              repeatability. Basketball judgment guided the choice of eight
+              stats.
+            </p>
+            <p><span id="weight-list"></span>.</p>
+            <h3>Does the model find the same player twice?</h3>
+            <p>
+              In a separate 2021–22 check, profiles built from alternating
+              appearances found the same player in the other half’s top five for
+              264 of 319 players (82.8%). Equal weights found 234 (73.4%). This
+              tests repeatability across games.
+            </p>
+            <h3>Do the twins take similar shots?</h3>
+            <p>
+              We kept each 2023–24 shortlist fixed, then checked where the
+              players shot in 2024–25. Among 157 players with comparable
+              same-position matches, the average gap in the share of short shots
+              taken at the rim was 13.5 percentage points. It was 13.2 using
+              eight equal weights and 14.8 using assists and rebounds alone.
+              Both eight-stat versions helped on this shooting measure. The
+              repeatability weights did not beat equal weights here.
+            </p>
+            <h3>What if a player changes roles?</h3>
+            <p>
+              In two earlier seasons, about one of five names repeated when we
+              compared the first part of the season with the last. The original
+              choices still had more similar later stats than players picked
+              from assists and rebounds alone. Counting turnovers toward shot
+              workload gave inconsistent results, so we kept shooting attempts
+              and foul-line trips as the workload measure.
+            </p>
+            <p><a id="source-link">Source game logs ↗</a></p>
+            <details id="research">
+              <summary>Research behind the model</summary>
+              <p>
+                <a
+                  href="https://www.basketball-reference.com/about/similar.html"
+                  >Basketball Reference</a
+                >
+                compares career production through Win Shares. Our season-level
+                rates answer a different question.
+              </p>
+              <p>
+                <a href="https://arxiv.org/abs/1511.04351">Scott Bruce</a>
+                reduces player-tracking measurements to four dimensions. Our
+                eight dimensions stay individually readable.
+              </p>
+              <p>
+                <a href="https://arxiv.org/abs/2006.07513">Hu, Yang and Xue</a>
+                compare shot-location patterns. Three-point share captures one
+                part of shot preference in box scores.
+              </p>
+              <p>
+                <a href="research/methodology.md" download
+                  >Download full methodology (.md)</a
+                >
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section id="limits" class="wrap notes">
+        <div>
+          <div class="kicker">Field notes / 02</div>
+          <h2>Limitations</h2>
+        </div>
+        <div>
+          <p>
+            These are statistical twins for one season. A high score describes
+            box-score resemblance. Two players can arrive at the same numbers
+            through different roles, opposing defenses, or shot locations.
+          </p>
+          <p>
+            Steals and blocks capture only part of defense. Screens, spacing,
+            matchup difficulty, and off-ball movement are outside these eight
+            measures. Scaling to 36 minutes adjusts for playing time, but pace,
+            teammates, and role still matter.
+          </p>
+          <p>
+            The exact order can change. When the two halves of the 2023–24 games
+            were ranked separately, only 1.25 of five other players reappeared
+            on average. Removing one factor kept about 3.0–3.7 of five matches,
+            depending on the factor. Removing assists changed the closest twin
+            for 53.9% of players.
+          </p>
+          <p>
+            Every eligible player gets five matches, even when their profile is
+            unusual. This score measures neither talent nor how well a player
+            would replace another on a team.
+          </p>
+        </div>
+      </section>
+      <section id="definitions" class="wrap notes">
+        <div>
+          <div class="kicker">Field notes / 03</div>
+          <h2>Definitions</h2>
+        </div>
+        <dl id="terms"></dl>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span>NBA Statistical Twins</span
+        ><a href="https://www.nslanalytics.com/projects/"
+          >More portfolio projects ↗</a
+        >
+      </div>
+    </footer>
+    <dialog id="picker" aria-labelledby="pick-title">
+      <div class="dialog-header">
+        <h2 id="pick-title">Choose a player</h2>
+        <button class="close" aria-label="Close player list">×</button>
+      </div>
+      <label for="search">Search by player name</label
+      ><input
+        id="search"
+        type="search"
+        placeholder="Type a name…"
+        autocomplete="off"
+      />
+      <p id="count" role="status"></p>
+      <div id="roster"></div>
+    </dialog>
+    <dialog id="definition" aria-labelledby="def-title">
+      <div class="dialog-header">
+        <h2 id="def-title"></h2>
+        <button class="close" aria-label="Close definition">×</button>
+      </div>
+      <p id="def-copy"></p>
+      <a id="full-def" href="#definitions">Read full definition ↓</a>
+    </dialog>
+    <div id="announce" class="sr" role="status"></div>
+  </body>
+</html>
