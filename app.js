@@ -67,6 +67,10 @@
     const diffs = features.map((f,i)=>({f,i,gap:Math.abs(anchor.p[i]-rival.p[i])})).sort((a,b)=>a.gap-b.gap);
     $('comparison').textContent = anchor.name+' & '+rival.name;
     $('insight').innerHTML = 'They line up most closely in '+definitionButton(diffs[0].f.key,diffs[0].f.label.toLowerCase())+'. Their biggest gap is '+definitionButton(diffs.at(-1).f.key,diffs.at(-1).f.label.toLowerCase())+'.';
+    const repeats = anchor.pairRepeats?.[rival.id];
+    $('pair-stability').textContent = Number.isInteger(repeats)
+      ? rival.name+' made this top five in '+repeats+' of '+validation.bootstrapDraws+' trials that resampled players’ games. This checks how much the list depends on which games are counted.'
+      : '';
     const costly = diffs.reduce((best,x) => x.gap*x.f.weight > best.gap*best.f.weight ? x : best);
     const loss = (costly.gap*costly.f.weight).toFixed(1);
     $('insight').insertAdjacentText('beforeend', ' '+costly.f.label+' costs the pair the most similarity points ('+loss+'). '+anchor.name+' records '+format(costly.f,anchor.values[costly.i])+', compared with '+format(costly.f,rival.values[costly.i])+' for '+rival.name+'.');
