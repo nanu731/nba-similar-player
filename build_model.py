@@ -4,6 +4,7 @@ import bisect
 import csv
 import json
 import math
+import random
 import statistics
 import urllib.request
 from collections import defaultdict
@@ -63,6 +64,7 @@ def main():
     cache=parser.parse_args().cache
     cache.mkdir(parents=True,exist_ok=True)
     seasons={y:defaultdict(list) for y in ['2021-22','2022-23','2023-24']}
+    starts = defaultdict(list)
     seen=set()
     for n in range(1,4):
         path=cache/f'twin-games-{n}.csv'
@@ -77,6 +79,8 @@ def main():
                 m,s=r['minutes'].split(':')
                 minutes=int(m)+float(s)/60
                 if minutes>0:
+                    if r['season_year']=='2023-24' and r['position'] in ('G','F','C'):
+                        starts[key[0]].append(r['position'])
                     seasons[r['season_year']][key[0]].append((r['game_date'],r['personName'],r['teamTricode'],minutes,[int(r[k]) for k in FIELDS]))
     for season in seasons.values():
         for games in season.values(): games.sort()
@@ -101,7 +105,59 @@ def main():
     validation['training']=validation_train
     def neighbors(matrix,i):
         return sorted((j for j in range(len(matrix)) if i!=j),key=lambda j:distance(matrix[i],matrix[j],weights))[:5]
-    validation['meanRepeatedNeighbors']=statistics.mean(len(set(neighbors(a,i)) & set(neighbors(b,i))) for i in range(len(a)))
+    split_ids = [pid for pid,g in seasons['2023-24'].items() if profile(g[::2],375) and profile(g[1::2],375)]
+    repeated = {pid:len(set(neighbors(a,i)) & set(neighbors(b,i))) for i,pid in enumerate(split_ids)}
+    validation['meanRepeatedNeighbors']=statistics.mean(repeated.values())
+    for player in players:
+        player['repeatCount'] = repeated.get(player['id'])
+    # Coarse external criterion: starting position was withheld from the eight inputs.
+    # Require ten starts and a unique most frequent position to avoid arbitrary labels.
+    positions = {}
+    for pid, roles in starts.items():
+        counts = {role:roles.count(role) for role in set(roles)}
+        leaders = [role for role,n in counts.items() if n==max(counts.values())]
+        if len(roles)>=10 and len(leaders)==1:
+            positions[pid]=leaders[0]
+    # Compare three retrieval rules under the same label availability policy.
+    position_results = []
+    role_weights = [0,.5,0,0,0,.5,0,0]
+    for anchor in players:
+        if anchor['id'] not in positions: continue
+        candidates = [q for q in players if q['id']!=anchor['id']]
+        def labeled(pool):
+            return [positions[q['id']]==positions[anchor['id']] for q in pool if q['id'] in positions]
+        def closest(w):
+            return sorted(candidates,key=lambda q:(distance(anchor['p'],q['p'],w),q['id']))[:5]
+        full, simple = labeled(closest(weights)), labeled(closest(role_weights))
+        position_results.append((positions[anchor['id']],full,simple,labeled(candidates)))
+    def summarize(rows):
+        common=[r for r in rows if r[1] and r[2]]
+        return dict(eligible=len(rows),anchors=len(common),pairs=sum(len(r[1]) for r in common),
+                    baselinePairs=sum(len(r[2]) for r in common),
+                    nearest=statistics.mean(statistics.mean(r[1]) for r in common),
+                    simple=statistics.mean(statistics.mean(r[2]) for r in common),
+                    pool=statistics.mean(statistics.mean(r[3]) for r in common))
+    validation['positionCheck'] = summarize(position_results)
+    validation['positionCheck']['byRole']={role:summarize([r for r in position_results if r[0]==role]) for role in ['G','F','C']}
+    # Condition on the original qualified cohort; sample each player's games jointly across all eight stats.
+    draws=200
+    rng=random.Random(202324)
+    roster=[p['id'] for p in players]
+    original=[neighbors([p['p'] for p in players],i) for i in range(len(players))]
+    hits=[[0]*5 for _ in players]
+    for _ in range(draws):
+        trial=[]
+        for pid in roster:
+            games=seasons['2023-24'][pid]
+            trial.append(profile(rng.choices(games,k=len(games)),0))
+        trial=normalize(trial)
+        for i,targets in enumerate(original):
+            found=set(neighbors(trial,i))
+            for j,k in enumerate(targets):
+                hits[i][j]+=k in found
+    for i,p in enumerate(players):
+        p['pairRepeats']={roster[j]:v for j,v in zip(original[i],hits[i])}
+    validation['bootstrapDraws']=draws
     # This season was reserved until after the choice of distance metric.
     a,b=split_profiles(seasons['2021-22'])
     validation['replication']=dict(weighted=retrieval(a,b,weights),equal=retrieval(a,b,[1/8]*8),rms=retrieval(a,b,weights,rms))

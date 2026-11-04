@@ -77,3 +77,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Independent basketball checks
+
+Starting position was never a ranking input. For each player with ten or more starts and a unique most frequent starting position (guard, forward, center), compare the eligible members of their actual five with other players whose position is known. Average the proportions by anchor so that stars with five labeled neighbors have the same influence as players with fewer. Across 248 anchors and 1,022 labeled neighbor pairs, the same-position rate was 70.3%, versus 37.0% across the corresponding pools. This measures broad lineup roles and underrepresents reserves.
+
+For a separate shooting-style check we used original shot coordinates from the portfolio’s [pinned 2023–24 spatial export](https://github.com/nanu731/portfolio/tree/fd4b6d6ebdd291722f5a8ba0cba211a9bb45e924/public/data/spatial-shot-selection/v4/seasons/2023-24/players). Among attempts within 16 feet, what share came from within four feet of the basket? Neither shot coordinates nor this distribution within short two-pointers was used to select the matches. Require at least 100 charted attempts inside 16 feet for both players. We evaluated the original five, without replacing any uncovered matches. Across 261 anchors and 1,200 measured neighbor pairs, that share differed by **12.1 percentage points**, versus **16.2** when compared with all covered opponents. Both means weight each anchor equally. Shot geography is one observable aspect of playstyle. This check does not establish agreement on off-ball movement, play calls, or defensive assignments. To reproduce, run `node check-shot-style.cjs PATH_TO_EXPORT/2023-24/players`.
+
+The [weight sensitivity audit](audit-model.cjs) recomputes the full rankings after dropping each input. Depending on which stat is removed, 3.03 to 3.66 of the original five remain on average. Removing assists changes the nearest match for 53.9% of anchors. For 306 players who logged 375 minutes in each alternating sample, the page also gives the number of other-player matches repeated across the two samples. Two players did not meet both minimums.
