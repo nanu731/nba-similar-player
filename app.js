@@ -7,7 +7,7 @@
   }
   const {players, features, season, validation, source} = NBA_DATA;
   const words = {
-    score: ['Similarity score', 'How closely two players match across all eight stats. An identical profile scores 100 out of 100. The number measures statistical resemblance, not the chance that two players are alike.'],
+    score: ['Similarity score', 'How closely two players match across all eight stats. A score of 90 means the two profiles are 10 percentile points apart on average after weighting the eight stats. An identical profile scores 100. We rank before rounding to one decimal; exact ties use player ID. The number measures statistical resemblance, not the chance that two players are alike.'],
     percentile: ['Percentile', 'A player’s place among the eligible players that season. A value of 80 puts the player around the top fifth for that stat. For example, a high three-point tendency means a larger share of shots came from three.'],
     knn: ['Nearest neighbors', 'The other players whose eight-stat profiles have the smallest overall gaps from the player you chose. Each player can have a different set of neighbors.'],
     per36: ['Per 36 minutes', 'A playing-time adjustment. Divide the season total by minutes played and multiply by 36 to compare players who logged different minutes.'],
@@ -26,6 +26,8 @@
     const margin = matches[4].score - ranked[5].score;
     const lead = matches[0].score-matches[1].score;
     $('ranking-margin').textContent = matches[0].player.name+' leads '+matches[1].player.name+' by '+(lead < .05 ? 'less than 0.1' : lead.toFixed(1))+' similarity points.';
+    if (new Set(matches.map(m=>m.score.toFixed(1))).size < matches.length)
+      $('ranking-margin').textContent += ' Some scores look tied after rounding. Their order uses the full scores.';
     $('score-context').textContent = 'For '+p.name+', the middle score across all '+ranked.length+' other players is '+middle.score.toFixed(1)+'/100. Fifth and sixth place are '+(margin < .05 ? 'less than 0.1' : margin.toFixed(1))+' points apart.';
     chosen = Math.max(0, matches.findIndex(entry => entry.player.id === matchId));
     $('selected').textContent = p.name;
@@ -110,7 +112,7 @@
     $('insight').innerHTML = '<strong>Where they match.</strong> '+escape(statPair(rival,near.i))+'. <strong>Where they differ.</strong> '+escape(statPair(rival,far.i))+'.';
     const repeats = anchor.pairRepeats?.[rival.id];
     $('pair-stability').textContent = Number.isInteger(repeats)
-      ? 'When we resampled the season’s games '+validation.bootstrapDraws+' times, '+rival.name+' finished first '+anchor.firstRepeats[rival.id]+' times and appeared in the top five '+repeats+' times.'
+      ? 'We tried '+validation.bootstrapDraws+' different mixes of the same games. '+rival.name+' made the five in '+repeats+' of those checks and ranked first in '+anchor.firstRepeats[rival.id]+'.'
       : '';
     const costly = diffs.reduce((best,x) => x.gap*x.f.weight > best.gap*best.f.weight ? x : best);
     const loss = (costly.gap*costly.f.weight).toFixed(1);
@@ -118,17 +120,24 @@
     $('key').innerHTML = '<span class="legend"><i class="dot"></i>'+escape(anchor.name)+'</span><span class="legend"><i class="diamond"></i>'+escape(rival.name)+'</span>';
     $('recenter').hidden=false;
     $('recenter').textContent='Find twins for '+rival.name+' →';
-    const rowUnits={load:'attempts per 36 min',ast:'assists per 36 min',three:'share of shots',ftr:'FTA per 100 FGA',ts:'true shooting %',reb:'rebounds per 36 min',stl:'steals per 36 min',blk:'blocks per 36 min'};
+    const rowUnits={load:'attempts per 36 min',ast:'assists per 36 min',three:'share of shots',ftr:'free throws attempted per 100 shots from the floor',ts:'true shooting %',reb:'rebounds per 36 min',stl:'steals per 36 min',blk:'blocks per 36 min'};
     const cell=(f,p,i)=>'<span class="wide-value">'+format(f,p.values[i])+'</span><span class="phone-value">'+p.values[i].toFixed(1)+(f.unit==='%'?'%':'')+'</span><small class="mobile-standing">'+standing(p.p[i])+'</small>';
-    $('stats').innerHTML='<table class="stats-table"><thead><tr><th scope="col">Part of their game</th><th class="axis" scope="col">League standing</th><th scope="col">'+escape(anchor.name)+'</th><th scope="col">'+escape(rival.name)+'</th></tr></thead><tbody>'+features.map((f,i)=>'<tr><th scope="row">'+definitionButton(f.key,escape(f.label))+'<small class="phone-unit">'+rowUnits[f.key]+'</small></th><td class="axis"><div class="track" aria-label="Percentiles '+Math.round(anchor.p[i])+' and '+Math.round(rival.p[i])+'"><i class="dot" style="left:'+anchor.p[i]+'%"></i><i class="diamond" style="left:'+rival.p[i]+'%"></i></div></td><td>'+cell(f,anchor,i)+'</td><td>'+cell(f,rival,i)+'</td></tr>').join('')+'</tbody></table><p class="chart-note">Numbers show season rates. League standing is the '+definitionButton('percentile','percentile')+' rank among eligible players. <span class="wide-note">Marks run from low (left) to high (right).</span> FTA means free throws attempted, FGA means field goals attempted, and “/36” means '+definitionButton('per36','per 36 minutes')+'.</p>';
+    $('stats').innerHTML='<table class="stats-table"><thead><tr><th scope="col">Part of their game</th><th class="axis" scope="col">League standing</th><th scope="col">'+escape(anchor.name)+'</th><th scope="col">'+escape(rival.name)+'</th></tr></thead><tbody>'+features.map((f,i)=>'<tr><th scope="row">'+definitionButton(f.key,escape(f.label))+'<small class="phone-unit">'+rowUnits[f.key]+'</small></th><td class="axis"><div class="track" aria-label="Percentiles '+Math.round(anchor.p[i])+' and '+Math.round(rival.p[i])+'"><i class="dot" style="left:'+anchor.p[i]+'%"></i><i class="diamond" style="left:'+rival.p[i]+'%"></i></div></td><td>'+cell(f,anchor,i)+'</td><td>'+cell(f,rival,i)+'</td></tr>').join('')+'</tbody></table><p class="chart-note">Numbers show season rates. League standing is the '+definitionButton('percentile','percentile')+' rank among eligible players. <span class="wide-note">Marks run from low (left) to high (right).</span> “/36” means '+definitionButton('per36','per 36 minutes')+'.</p>';
   }
   function format(f,v) {
     const shortUnit={load:' attempts',ast:' assists',reb:' rebounds',stl:' steals',blk:' blocks'};
-    return v.toFixed(1)+(f.unit==='%'?'%':f.unit==='/100 FGA'?' FTA /100 FGA':shortUnit[f.key]+' /36');
+    return v.toFixed(1)+(f.unit==='%'?'%':f.unit==='/100 FGA'?' free throws per 100 shots from the floor':shortUnit[f.key]+' /36');
   }
   function renderRoster() {
-    const query=normalize($('search').value);
-    const found=players.filter(p=>normalize(p.name).includes(query));
+    const input = $('search').value.trim();
+    const query = normalize(input);
+    const parts = input.split(/[\s-]+/).map(normalize).filter(Boolean);
+    const found = players.filter(p => {
+      const words = p.name.split(/[\s-]+/).map(normalize);
+      const initials = words.map(word=>word[0]).join('');
+      return normalize(p.name).includes(query) || (query.length>=2 && query===initials)
+        || parts.every(part=>words.some(word=>word.startsWith(part)));
+    });
     $('count').textContent=found.length+' of '+players.length+' eligible players · '+season;
     $('roster').innerHTML=found.length?found.map(p=>'<button type="button" data-player="'+escape(p.id)+'">'+escape(p.name)+' <small>· '+escape(p.team)+'</small></button>').join(''):'<p class="empty">No match. Try a surname. This list includes players with at least 750 minutes in '+season+'.</p>';
     $('roster').scrollTop=0;

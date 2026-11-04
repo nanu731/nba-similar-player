@@ -13,6 +13,9 @@ async function exercise(browser, width) {
   assert.equal(await page.locator('.match').count(), 5);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.locator('#choose').click();
+  await page.locator('#search').fill('Steph Curry');
+  assert.equal(await page.locator('#roster button').count(), 1);
+  assert.match(await page.locator('#roster').innerText(), /Stephen Curry/);
   await page.locator('#search').fill('jokic');
   await page.locator('#search').press('Enter');
   assert.match(await page.locator('#selected').innerText(), /Joki/);
