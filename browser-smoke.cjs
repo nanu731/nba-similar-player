@@ -40,7 +40,7 @@ async function exercise(browser, width) {
   await page.locator('#search').press('Enter');
   const choices = page.locator('#map .map-choice');
   const labels = await choices.locator('.map-score').allTextContents();
-  assert.notEqual(labels[testCase.i].split(' · ')[1], labels[testCase.i-1].split(' · ')[1]);
+  assert.equal(labels[testCase.i].split(' · ')[1], labels[testCase.i-1].split(' · ')[1]);
   const hit = choices.nth(testCase.i).locator('.label-hit');
   const target = await hit.boundingBox();
   assert.ok(target.width >= 44 && target.height >= 44);

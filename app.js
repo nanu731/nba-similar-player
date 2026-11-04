@@ -53,13 +53,7 @@
     $('announce').textContent = 'Comparing '+anchor.name+' with '+matches[i].player.name+'.';
   }
   function scoreLabel(index) {
-    // Resolve rounding collisions only when the displayed score needs another digit.
-    const score = matches[index].score;
-    for (let digits = 1; digits < 6; digits++) {
-      const label = score.toFixed(digits);
-      if (matches.every((m,i) => i === index || m.score === score || m.score.toFixed(digits) !== label)) return label;
-    }
-    return score.toFixed(6);
+    return matches[index].score.toFixed(1);
   }
   function drawMap() {
     const cx = 210, cy = 149, radius = 94;
