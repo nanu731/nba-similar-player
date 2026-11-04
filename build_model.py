@@ -1,0 +1,115 @@
+"""Build the browser snapshot from the pinned NBA box scores, using only standard Python."""
+import argparse
+import bisect
+import csv
+import json
+import math
+import statistics
+import urllib.request
+from collections import defaultdict
+from pathlib import Path
+
+REV = 'a5f108b5b1f08074d78b9e8e901926a9ce4c06c5'
+SOURCE = 'https://github.com/NocturneBear/NBA-Data-2010-2024'
+FEATURES = [
+    ('load','Shot workload','Shot load','Estimated shooting attempts per 36 minutes, including trips to the foul line.','/36'),
+    ('ast','Playmaking','Assists','Assists per 36 minutes measure how often a pass directly leads to a basket.','/36'),
+    ('three','Three-point tendency','3PT share','Percentage of all field-goal attempts taken from beyond the arc.','%'),
+    ('ftr','Free-throw pressure','FT rate','Free throws attempted per 100 field-goal attempts, a proxy for drawing shooting fouls.','/100 FGA'),
+    ('ts','Scoring efficiency','True shooting','True shooting percentage accounts for twos, threes and estimated free-throw possessions.','%'),
+    ('reb','Rebounding','Rebounds','Total rebounds per 36 minutes.','/36'),
+    ('stl','Ball disruption','Steals','Steals per 36 minutes capture one visible part of perimeter defense.','/36'),
+    ('blk','Shot blocking','Blocks','Blocks per 36 minutes capture one visible part of rim protection.','/36'),
+]
+FIELDS = ['fieldGoalsAttempted','freeThrowsAttempted','assists','threePointersAttempted','points','reboundsTotal','steals','blocks']
+
+def percentiles(values):
+    ordered = sorted(values)
+    return [50*(bisect.bisect_left(ordered,v)+bisect.bisect_right(ordered,v)-1)/(len(ordered)-1) for v in values]
+
+def profile(games, threshold):
+    minutes = sum(g[3] for g in games)
+    if minutes < threshold: return None
+    fga,fta,ast,three,pts,reb,stl,blk = map(sum,zip(*(g[4] for g in games)))
+    if fga <= 0: return None
+    shots = fga+0.44*fta
+    return [36*shots/minutes,36*ast/minutes,100*three/fga,100*fta/fga,50*pts/shots,36*reb/minutes,36*stl/minutes,36*blk/minutes]
+
+def normalize(rows):
+    return list(zip(*(percentiles(col) for col in zip(*rows))))
+
+def split_profiles(players):
+    halves = [(profile(g[::2],375), profile(g[1::2],375)) for g in players.values()]
+    a,b = zip(*[(a,b) for a,b in halves if a and b])
+    return normalize(a), normalize(b)
+
+def distance(a,b,w):
+    return sum(x*abs(y-z) for x,y,z in zip(w,a,b))
+
+def retrieval(a,b,w,metric=distance):
+    ranks = []
+    for i,row in enumerate(a):
+        order = sorted(range(len(b)),key=lambda j:metric(row,b[j],w))
+        ranks.append(order.index(i)+1)
+    return dict(n=len(ranks),top1=sum(r==1 for r in ranks),top5=sum(r<=5 for r in ranks),median=statistics.median(ranks))
+
+def corr(x,y):
+    a,b=statistics.mean(x),statistics.mean(y)
+    return sum((i-a)*(j-b) for i,j in zip(x,y))/math.sqrt(sum((i-a)**2 for i in x)*sum((j-b)**2 for j in y))
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('cache',type=Path)
+    cache=parser.parse_args().cache
+    cache.mkdir(parents=True,exist_ok=True)
+    seasons={y:defaultdict(list) for y in ['2021-22','2022-23','2023-24']}
+    seen=set()
+    for n in range(1,4):
+        path=cache/f'twin-games-{n}.csv'
+        if not path.exists():
+            urllib.request.urlretrieve(f'https://raw.githubusercontent.com/NocturneBear/NBA-Data-2010-2024/{REV}/regular_season_box_scores_2010_2024_part_{n}.csv',path)
+        with path.open() as f:
+            for r in csv.DictReader(f):
+                if r['season_year'] not in seasons or not r['minutes'] or not r['gameId'].zfill(10).startswith('002'): continue
+                key=(r['personId'],r['gameId'])
+                assert key not in seen, key
+                seen.add(key)
+                m,s=r['minutes'].split(':')
+                minutes=int(m)+float(s)/60
+                if minutes>0:
+                    seasons[r['season_year']][key[0]].append((r['game_date'],r['personName'],r['teamTricode'],minutes,[int(r[k]) for k in FIELDS]))
+    for season in seasons.values():
+        for games in season.values(): games.sort()
+    a,b=split_profiles(seasons['2022-23'])
+    reliability=[corr(x,y) for x,y in zip(zip(*a),zip(*b))]
+    weights=[max(r,0)/sum(max(k,0) for k in reliability) for r in reliability]
+    train_n=len(a)
+    players=[]
+    for id,g in seasons['2023-24'].items():
+        v=profile(g,750)
+        if v: players.append(dict(id=id,name=g[-1][1],team=g[-1][2],minutes=round(sum(i[3] for i in g)),values=v))
+    players.sort(key=lambda p:p['name'])
+    for p,vec in zip(players,normalize([p['values'] for p in players])):
+        p['p']=list(vec)
+        p['values']=[round(v,4) for v in p['values']]
+    def rms(x,y,w):
+        return math.sqrt(sum(k*(i-j)**2 for k,i,j in zip(w,x,y)))
+    validation_train=dict(weighted=retrieval(a,b,weights),rms=retrieval(a,b,weights,rms))
+    a,b=split_profiles(seasons['2023-24'])
+    validation=dict(weighted=retrieval(a,b,weights),equal=retrieval(a,b,[1/8]*8),trainN=train_n)
+    validation['rms']=retrieval(a,b,weights,rms)
+    validation['training']=validation_train
+    def neighbors(matrix,i):
+        return sorted((j for j in range(len(matrix)) if i!=j),key=lambda j:distance(matrix[i],matrix[j],weights))[:5]
+    validation['meanRepeatedNeighbors']=statistics.mean(len(set(neighbors(a,i)) & set(neighbors(b,i))) for i in range(len(a)))
+    # This season was reserved until after the choice of distance metric.
+    a,b=split_profiles(seasons['2021-22'])
+    validation['replication']=dict(weighted=retrieval(a,b,weights),equal=retrieval(a,b,[1/8]*8),rms=retrieval(a,b,weights,rms))
+    features=[dict(zip(['key','label','short','definition','unit'],f),weight=w,reliability=r) for f,w,r in zip(FEATURES,weights,reliability)]
+    result=dict(season='2023–24',source=f'{SOURCE}/tree/{REV}',features=features,players=players,validation=validation)
+    root=Path(__file__).resolve().parent
+    (root/'data.js').write_text('window.NBA_DATA = '+json.dumps(result,ensure_ascii=False,separators=(',',':'))+';\n'+(root/'model.js').read_text())
+    print(len(players),validation)
+    print([(f['short'],round(f['weight']*100,2)) for f in features])
+
+if __name__=='__main__': main()

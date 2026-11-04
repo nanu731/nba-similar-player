@@ -1,0 +1,79 @@
+# NBA statistical twins
+
+For a selected player, compare eight regular-season rates against every other qualified player and return the five closest profiles. The question is who produced a similar statistical profile under their own team's conditions. A visually similar move, a defensive assignment or a projected career requires different evidence.
+
+## Three precedents
+
+| Method | What the authors compare | Decision for this project |
+|---|---|---|
+| Basketball Reference similarity scores | Aligns seasons by value and compares Win Shares across a career. [Original methodology](https://www.basketball-reference.com/about/similar.html) | Career production is a different target. Keep the idea of a bounded comparison score but compare same-season traits. |
+| Scott Bruce's player-tracking comparisons | Reduces tracking data to four principal components and measures similarity in that space. [Author's paper](https://arxiv.org/abs/1511.04351) | Compare multivariate profiles. Keep eight named dimensions directly visible so a fan can explain each match. |
+| Jiao, Hu and Yan's Bayesian shot-selection comparisons | Estimates shot-location intensity surfaces and a player similarity matrix from spatial shot patterns. [Authors' paper](https://arxiv.org/abs/2006.07513) | Include shot preference independently of efficiency. Three-point share is a coarse observable proxy when full shot coordinates are unavailable. |
+
+These works establish different comparison targets. None identifies a universally optimal set of eight statistics or publishes weights that solve our target. Our choices and empirical checks follow.
+
+## Cohort and source
+
+The [pinned box-score snapshot](https://github.com/NocturneBear/NBA-Data-2010-2024/tree/a5f108b5b1f08074d78b9e8e901926a9ce4c06c5) contains 1,230 distinct regular-season games per season used here. We combine all appearances by NBA person ID, including team changes. Team denotes the last team represented in a played game that season. We exclude DNPs, playoff and exhibition game IDs, and player seasons below 750 minutes. That threshold is a transparent sample-size choice. It leaves **308 players in 2023–24**. Prior seasons are used only for calibration and validation. Season rates use summed numerators and denominators, avoiding equal weighting of unequal appearances.
+
+## Eight dimensions and learned weights
+
+With M minutes played, FGA field-goal attempts, and FTA free-throw attempts, estimated shooting attempts S = FGA + 0.44 × FTA. True shooting uses this conventional approximation. Free-throw pressure is reported per 100 field-goal attempts. Definitions follow the [NBA statistics glossary](https://www.nba.com/stats/help/glossary).
+
+| Dimension | Rate | Basketball interpretation | Split-half correlation | Distance weight |
+|---|---|---|---:|---:|
+| Shot workload | 36 × S / M | Offensive shooting responsibility | .969 | 14.42% |
+| Playmaking | 36 × AST / M | Passing that directly produces baskets | .948 | 14.11% |
+| Three-point tendency | 100 × 3PA / FGA | Perimeter shot preference | .975 | 14.51% |
+| Free-throw pressure | 100 × FTA / FGA | Frequency of reaching the line relative to shot attempts | .837 | 12.46% |
+| Scoring efficiency | 100 × PTS / (2 × S) | Points generated per estimated shooting attempt | .537 | 7.99% |
+| Rebounding | 36 × REB / M | Work on the glass | .947 | 14.09% |
+| Ball disruption | 36 × STL / M | Recorded takeaways | .662 | 9.85% |
+| Shot blocking | 36 × BLK / M | Recorded shot rejections | .845 | 12.57% |
+
+Split each player's 2022–23 appearances chronologically into odd and even games. Require 375 minutes in each half, rank each statistic separately in each half, and calculate the Pearson correlation between those ranks (Spearman correlation). For each feature use its positive correlation divided by the sum of all positive correlations. The training cohort has **312 players**. This makes weights reproducible and discounts noisier features without fitting many parameters. Repeatability and basketball importance are different properties. Shooting workload omits possessions used by turnovers and should not be read as official usage percentage.
+
+## Neighbors and score
+
+Map each season rate to a 0–100 percentile among qualified players. For ascending ranks starting at zero, percentile = 100 × average tied rank / (N − 1). Higher means more of that statistic. Compare directly by exact nearest-neighbor search. For each feature multiply the absolute percentile gap by its weight, sum the eight terms, then subtract the result from 100. A ten-point weighted gap gives 90. Identical profiles receive 100, including a player compared with himself. Exclude the selected player from the returned list. Resolve exact distance ties by NBA ID. Score all players at full precision before formatting for display.
+
+K-means answers which broad group a profile belongs to. Restricting search to one cluster can hide a closer player across its boundary. Exact search across 307 alternatives needs neither preassigned clusters nor an approximate index. A weighted mean absolute gap has an additive explanation and limits the influence of a single noisy dimension compared with a squared-gap distance. An archetype here is an interpretation of an observed profile or neighborhood. No supervised role labels were used.
+
+## Checks and limitations
+
+We use the known identity of each player as a stability check. Build two independently ranked cohorts from alternating appearances and ask whether the player's second-half profile appears in the first half's top five candidate matches. This identity retrieval task differs from the website, which excludes self and seeks **other** players.
+
+| Season and purpose | Eligible | Weighted absolute gaps, top 1 / top 5 | Equal absolute gaps, top 1 / top 5 | Weighted RMS gaps, top 1 / top 5 |
+|---|---:|---:|---:|---:|
+| 2023–24, development comparison | 306 | 180 / 264 | 155 / 245 | 141 / 231 |
+| 2021–22, separate replication after metric selection | 319 | 172 / 264 | 158 / 234 | 149 / 235 |
+
+Replication recovered 82.8% of identities in the top five. Random top-five retrieval would average 5/319 (1.6%). Comparing the two 2023–24 lists of **other** players directly, only **1.25 of five neighbors** recur on average. Small differences between nearby scores deserve caution. The replicated result concerns another season with overlapping players, and it supplies no independent scouting labels for twin quality.
+
+Per-36 rates adjust playing time but retain pace, role and lineup effects. Rebounds and blocks partly overlap. The two defensive measures miss positioning, switches, deterrence and many possessions without a box-score event. Three-point share misses where twos were taken and who created the shot. Percentiles compress extremes and depend on the cohort. A high score is a descriptive index, not a calibrated probability, talent grade or scouting projection.
+
+## Reproduction
+
+Run `python3 build_model.py /tmp/nba-twin-cache` with Python 3.8 or newer to download the three pinned source CSVs, fit weights, run the checks and regenerate the offline browser snapshot. The builder and model use standard-library code. The source snapshot is distributed under the license below.
+
+MIT License
+
+Copyright (c) 2024 Vitalii Korolyk
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
