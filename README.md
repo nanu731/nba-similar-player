@@ -9,3 +9,5 @@ The [research and methods](methodology.md) explain the eight factors, how the we
 ## Reproduce the analysis
 
 The browser snapshot is committed. To regenerate it, run `python3 build_model.py /tmp/nba-twins-cache` with Python 3 and internet access. The script downloads pinned game logs and caches them. Run `node audit-model.cjs` with Node 22+ to verify every ranked pair and measure how often removing one feature changes the top five. The website itself has no runtime dependencies.
+
+[Independent research and usability review](RESEARCH-REVIEW.md) includes the later-season comparison, model alternatives and first-time fan walkthroughs.

@@ -112,3 +112,5 @@ We kept the eight-stat ranking. The [matched shot comparison](geo-validation.md)
 The [chronological workload experiment](workload-challenger.md) tested a turnover-inclusive alternative, starter/reserve slices and missing-peer sensitivity in two earlier seasons. The gain was small and inconsistent. A turnover and a shooting attempt remain distinct actions in the published interpretation.
 
 The original top-five bootstrap now also counts outright first places. For the median anchor the original first choice won 57 of 200 resamples; 251 of 308 original first choices won fewer than half. The displayed full-season order remains deterministic. The head-to-head panel gives both counts and the ranking shows the margin between the two highest scores. Resampling describes uncertainty conditional on this roster, season and game-sampling procedure.
+
+The [next-season shot-location check](future-shot-check.md) follows the frozen shortlists into 2024–25 and gives guard, forward and center results. The [independent research-panel record](RESEARCH-REVIEW.md) includes the graders’ original concerns, revisions, and approval scope.
