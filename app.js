@@ -28,7 +28,6 @@
     chosen = Math.max(0, matches.findIndex(entry => entry.player.id === matchId));
     $('selected').textContent = p.name;
     $('selection-meta').textContent = p.team+' · '+season+' · '+p.minutes.toLocaleString()+' minutes';
-    $('quick-result').textContent = 'Closest twin: '+matches[0].player.name+' · '+matches[0].score.toFixed(1)+'/100';
     $('player-stability').textContent = Number.isInteger(p.repeatCount)
       ? 'Across two sets of games, '+p.repeatCount+' of '+p.name+'’s five twins appeared in both lists.'
       : 'Too few minutes in one half to check this player’s match stability.';
@@ -71,26 +70,43 @@
       return '<g data-rank="'+i+'" role="button" tabindex="0" aria-label="Compare number '+(i+1)+', '+escape(player.name)+', score '+scoreLabel(i)+'" aria-pressed="'+active+'" class="map-choice '+(active?'active':'')+'"><line class="spoke" x1="'+cx+'" y1="'+cy+'" x2="'+(cx+radius*dx)+'" y2="'+(cy+radius*dy)+'"/><g class="score-mark">'+mark+'</g><rect class="label-hit" x="'+(lx-65)+'" y="'+(ly-36)+'" width="130" height="75" rx="6"/><text x="'+lx+'" y="'+(ly-10)+'" class="map-name">'+escape(first)+'</text><text x="'+lx+'" y="'+(ly+5)+'" class="map-name">'+escape(rest)+'</text><text class="map-score" x="'+lx+'" y="'+(ly+22)+'">#'+(i+1)+' · '+scoreLabel(i)+'</text></g>';
     }).join('');
     $('map-anchor').textContent = 'At center · '+anchor.name;
-    $('map').innerHTML = '<svg viewBox="0 0 420 292" role="group" aria-label="Similarity scores around '+escape(anchor.name)+'"><g class="court"><path d="M4 12v266h412V12ZM4 116h37v58H4m412-58h-37v58h37"/><circle cx="41" cy="145" r="18"/><circle cx="379" cy="145" r="18"/></g><g class="rings">'+rings+'</g>'+nodes+'<g class="pivot" aria-hidden="true"><circle cx="'+cx+'" cy="'+cy+'" r="5"/><path d="M202 149h16m-8-8v16"/></g></svg>';
+    $('map').innerHTML = '<svg viewBox="0 0 420 292" role="group" aria-label="Similarity scores around '+escape(anchor.name)+'"><g class="court"><path d="M4 12v266h412V12ZM4 116h37v58H4m412-58h-37v58h37"/><circle cx="41" cy="145" r="18"/><circle cx="379" cy="145" r="18"/></g><g class="rings">'+rings+'</g>'+[90,80,70].map(n=>'<text class="ring-tick" x="'+(cx-radius*(100-n)/30)+'" y="'+(cy-3)+'">'+n+'</text>').join('')+nodes+'<g class="pivot" aria-hidden="true"><circle cx="'+cx+'" cy="'+cy+'" r="5"/><path d="M202 149h16m-8-8v16"/></g></svg>';
+  }
+  function standing(value) {
+    const n = Math.round(value);
+    const suffix = n%100 >= 11 && n%100 <= 13 ? 'th' : ({1:'st',2:'nd',3:'rd'}[n%10] || 'th');
+    return n+suffix+' percentile';
+  }
+  const units = {load:'estimated shooting attempts per 36 minutes',ast:'assists per 36 minutes',three:'of shots taken from three',ftr:'free-throw attempts per 100 field-goal attempts',ts:'true shooting',reb:'rebounds per 36 minutes',stl:'steals per 36 minutes',blk:'blocks per 36 minutes'};
+  function statPair(player, i) {
+    const f = features[i];
+    const raw = x => x.toFixed(1)+(f.unit==='%'?'%':'');
+    return raw(anchor.values[i])+' vs '+raw(player.values[i])+' '+units[f.key];
+  }
+  function sharedTrait(player) {
+    const i = features.map((_,i)=>i).sort((a,b)=>
+      Math.abs(anchor.p[a]-player.p[a])-Math.abs(anchor.p[b]-player.p[b]))[0];
+    return 'Closest stat: '+statPair(player,i)+'.';
   }
   function render() {
     const {player:rival} = matches[chosen];
     drawMap();
-    $('matches').innerHTML = matches.map(({player,score},i)=>'<li><button type="button" class="match" data-rank="'+i+'" aria-pressed="'+(chosen===i)+'" aria-controls="profile"><span class="number">'+String(i+1).padStart(2,'0')+'</span><span><span class="player">'+escape(player.name)+'</span><span class="sub">'+escape(player.team)+(i===0?' · Closest twin':'')+'</span></span><span class="score">'+scoreLabel(i)+'<small>/100</small></span></button></li>').join('');
+    $('matches').innerHTML = matches.map(({player,score},i)=>'<li><button type="button" class="match" data-rank="'+i+'" aria-pressed="'+(chosen===i)+'" aria-controls="profile"><span class="number">'+String(i+1).padStart(2,'0')+'</span><span><span class="player">'+escape(player.name)+'</span><span class="sub">'+escape(player.team)+(i===0?' · Closest twin':'')+'</span></span><span class="score">'+scoreLabel(i)+'<small>/100</small> <span class="arrow" aria-hidden="true">›</span></span>'+(i===0?'<span class="shared">'+sharedTrait(player)+'</span>':'')+'</button></li>').join('');
     const diffs = features.map((f,i)=>({f,i,gap:Math.abs(anchor.p[i]-rival.p[i])})).sort((a,b)=>a.gap-b.gap);
     $('comparison').textContent = anchor.name+' & '+rival.name;
-    $('insight').innerHTML = 'They line up most closely in '+definitionButton(diffs[0].f.key,diffs[0].f.label.toLowerCase())+'. Their biggest gap is '+definitionButton(diffs.at(-1).f.key,diffs.at(-1).f.label.toLowerCase())+'.';
+    const near = diffs[0], far = diffs.at(-1);
+    $('insight').innerHTML = '<strong>Where they match.</strong> '+escape(statPair(rival,near.i))+'. <strong>Where they differ.</strong> '+escape(statPair(rival,far.i))+'. Values are in player order above.';
     const repeats = anchor.pairRepeats?.[rival.id];
     $('pair-stability').textContent = Number.isInteger(repeats)
       ? rival.name+' made this top five in '+repeats+' of '+validation.bootstrapDraws+' trials that resampled players’ games. This checks how much the list depends on which games are counted.'
       : '';
     const costly = diffs.reduce((best,x) => x.gap*x.f.weight > best.gap*best.f.weight ? x : best);
     const loss = (costly.gap*costly.f.weight).toFixed(1);
-    $('insight').insertAdjacentText('beforeend', ' '+costly.f.label+' costs the pair the most similarity points ('+loss+'). '+anchor.name+' records '+format(costly.f,anchor.values[costly.i])+', compared with '+format(costly.f,rival.values[costly.i])+' for '+rival.name+'.');
+    $('score-loss').innerHTML = definitionButton(costly.f.key,costly.f.label)+' accounts for the largest deduction: '+loss+' points. Across all eight stats the weighted gap is '+matches[chosen].distance.toFixed(1)+' points, giving a score of '+matches[chosen].score.toFixed(1)+' out of 100.';
     $('key').innerHTML = '<span class="legend"><i class="dot"></i>'+escape(anchor.name)+'</span><span class="legend"><i class="diamond"></i>'+escape(rival.name)+'</span>';
     $('recenter').hidden=false;
     $('recenter').textContent='Find twins for '+rival.name+' →';
-    $('stats').innerHTML='<table class="stats-table"><thead><tr><th scope="col">Part of their game</th><th class="axis" scope="col">League standing</th><th scope="col">'+escape(anchor.name)+'</th><th scope="col">'+escape(rival.name)+'</th></tr></thead><tbody>'+features.map((f,i)=>'<tr><th scope="row">'+definitionButton(f.key,escape(f.label))+'</th><td class="axis"><div class="track" aria-label="Percentiles '+Math.round(anchor.p[i])+' and '+Math.round(rival.p[i])+'"><i class="dot" style="left:'+anchor.p[i]+'%"></i><i class="diamond" style="left:'+rival.p[i]+'%"></i></div></td><td>'+format(f,anchor.values[i])+'<small class="mobile-standing">'+Math.round(anchor.p[i])+'/100 rank</small></td><td>'+format(f,rival.values[i])+'<small class="mobile-standing">'+Math.round(rival.p[i])+'/100 rank</small>'+'</td></tr>').join('')+'</tbody></table><p class="chart-note">Numbers show season rates. League standing is the '+definitionButton('percentile','percentile')+' rank among eligible players. <span class="wide-note">Marks run from low (left) to high (right).</span> “/36” means '+definitionButton('per36','per 36 minutes')+'.</p>';
+    $('stats').innerHTML='<table class="stats-table"><thead><tr><th scope="col">Part of their game</th><th class="axis" scope="col">League standing</th><th scope="col">'+escape(anchor.name)+'</th><th scope="col">'+escape(rival.name)+'</th></tr></thead><tbody>'+features.map((f,i)=>'<tr><th scope="row">'+definitionButton(f.key,escape(f.label))+'</th><td class="axis"><div class="track" aria-label="Percentiles '+Math.round(anchor.p[i])+' and '+Math.round(rival.p[i])+'"><i class="dot" style="left:'+anchor.p[i]+'%"></i><i class="diamond" style="left:'+rival.p[i]+'%"></i></div></td><td>'+format(f,anchor.values[i])+'<small class="mobile-standing">'+standing(anchor.p[i])+'</small></td><td>'+format(f,rival.values[i])+'<small class="mobile-standing">'+standing(rival.p[i])+'</small>'+'</td></tr>').join('')+'</tbody></table><p class="chart-note">Numbers show season rates. League standing is the '+definitionButton('percentile','percentile')+' rank among eligible players. <span class="wide-note">Marks run from low (left) to high (right).</span> “/36” means '+definitionButton('per36','per 36 minutes')+'.</p>';
   }
   function format(f,v) {return v.toFixed(1)+(f.unit==='%'?'%':f.unit==='/100 FGA'?' /100 shots':' /36');}
   function renderRoster() {
