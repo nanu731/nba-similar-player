@@ -8,7 +8,7 @@ For a selected player, compare eight regular-season rates against every other qu
 |---|---|---|
 | Basketball Reference similarity scores | Aligns seasons by value and compares Win Shares across a career. [Original methodology](https://www.basketball-reference.com/about/similar.html) | Career production is a different target. Keep the idea of a bounded comparison score but compare same-season traits. |
 | Scott Bruce's player-tracking comparisons | Reduces tracking data to four principal components and measures similarity in that space. [Author's paper](https://arxiv.org/abs/1511.04351) | Compare multivariate profiles. Keep eight named dimensions directly visible so a fan can explain each match. |
-| Jiao, Hu and Yan's Bayesian shot-selection comparisons | Estimates shot-location intensity surfaces and a player similarity matrix from spatial shot patterns. [Authors' paper](https://arxiv.org/abs/2006.07513) | Include shot preference independently of efficiency. Three-point share is a coarse observable proxy when full shot coordinates are unavailable. |
+| Hu, Yang and Xue's Bayesian shot-selection comparisons | Estimates shot-location intensity surfaces and a player similarity matrix from spatial shot patterns. [Authors' paper](https://arxiv.org/abs/2006.07513) | Include shot preference independently of efficiency. Three-point share is a coarse observable proxy when full shot coordinates are unavailable. |
 
 These works establish different comparison targets. None identifies a universally optimal set of eight statistics or publishes weights that solve our target. Our choices and empirical checks follow.
 
