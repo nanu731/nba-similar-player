@@ -17,6 +17,12 @@ for (const player of players) {
   assert.equal(ranked.length, players.length - 1);
   assert.equal(new Set(ranked.map(match => match.player.id)).size, ranked.length);
   const top = ranked.slice(0, 5).map(match => match.player.id);
+  for (const id of top) {
+    const first = player.firstRepeats[id], five = player.pairRepeats[id];
+    assert.ok(Number.isInteger(first) && Number.isInteger(five));
+    assert.ok(0 <= first && first <= five && five <= NBA_DATA.validation.bootstrapDraws);
+  }
+  assert.ok(Object.values(player.firstRepeats).reduce((a,b)=>a+b,0) <= NBA_DATA.validation.bootstrapDraws);
   const pairs = ranked.map(({player: other, score, distance}, index) => {
     const terms = features.map((f,i) => f.weight * Math.abs(player.p[i]-other.p[i]));
     const totalGap = terms.reduce((s,x)=>s+x,0);

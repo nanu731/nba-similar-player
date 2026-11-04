@@ -155,6 +155,7 @@ def main():
     roster=[p['id'] for p in players]
     original=[neighbors([p['p'] for p in players],i) for i in range(len(players))]
     hits=[[0]*5 for _ in players]
+    first_hits=[[0]*5 for _ in players]
     for _ in range(draws):
         trial=[]
         for pid in roster:
@@ -162,10 +163,13 @@ def main():
             trial.append(profile(rng.choices(games,k=len(games)),0))
         trial=normalize(trial)
         for i,targets in enumerate(original):
-            found=set(neighbors(trial,i))
+            ordered=neighbors(trial,i)
+            found=set(ordered)
             for j,k in enumerate(targets):
                 hits[i][j]+=k in found
+                first_hits[i][j]+=k==ordered[0]
     for i,p in enumerate(players):
+        p['firstRepeats']={roster[j]:v for j,v in zip(original[i],first_hits[i])}
         p['pairRepeats']={roster[j]:v for j,v in zip(original[i],hits[i])}
     validation['bootstrapDraws']=draws
     # This season was reserved until after the choice of distance metric.

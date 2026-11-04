@@ -24,6 +24,8 @@
     matches = ranked.slice(0,5);
     const middle = ranked[Math.floor(ranked.length/2)];
     const margin = matches[4].score - ranked[5].score;
+    const lead = matches[0].score-matches[1].score;
+    $('ranking-margin').textContent = matches[0].player.name+' leads '+matches[1].player.name+' by '+(lead < .05 ? 'less than 0.1' : lead.toFixed(1))+' similarity points.';
     $('score-context').textContent = 'For '+p.name+', the middle score across all '+ranked.length+' other players is '+middle.score.toFixed(1)+'/100. Fifth and sixth place are '+(margin < .05 ? 'less than 0.1' : margin.toFixed(1))+' points apart.';
     chosen = Math.max(0, matches.findIndex(entry => entry.player.id === matchId));
     $('selected').textContent = p.name;
@@ -101,14 +103,14 @@
     $('compare-context').textContent = 'Match '+(chosen+1)+' of 5 · '+scoreLabel(chosen)+'/100 · '+season;
     $('next-match').textContent = chosen===4 ? 'First match →' : 'Next match →';
     drawMap();
-    $('matches').innerHTML = matches.map(({player,score},i)=>'<li><button type="button" class="match" data-rank="'+i+'" aria-pressed="'+(chosen===i)+'" aria-controls="profile"><span class="number">'+String(i+1).padStart(2,'0')+'</span><span><span class="player">'+escape(player.name)+'</span><span class="sub">'+escape(player.team)+(i===0?' · Closest twin':'')+'</span></span><span class="score">'+scoreLabel(i)+'<small>/100</small> <span class="arrow" aria-hidden="true">›</span></span>'+(i===0?'<span class="shared">'+sharedTrait(player)+'</span>':'')+'</button></li>').join('');
+    $('matches').innerHTML = matches.map(({player,score},i)=>'<li><button type="button" class="match" data-rank="'+i+'" aria-pressed="'+(chosen===i)+'" aria-controls="profile"><span class="number">'+String(i+1).padStart(2,'0')+'</span><span><span class="player">'+escape(player.name)+'</span><span class="sub">'+escape(player.team)+(i===0?' · Closest profile':'')+'</span></span><span class="score">'+scoreLabel(i)+'<small>/100</small> <span class="arrow" aria-hidden="true">›</span></span>'+(i===0?'<span class="shared">'+sharedTrait(player)+'</span>':'')+'</button></li>').join('');
     const diffs = features.map((f,i)=>({f,i,gap:Math.abs(anchor.p[i]-rival.p[i])})).sort((a,b)=>a.gap-b.gap);
     $('comparison').textContent = anchor.name+' & '+rival.name;
     const near = diffs[0], far = diffs.at(-1);
     $('insight').innerHTML = '<strong>Where they match.</strong> '+escape(statPair(rival,near.i))+'. <strong>Where they differ.</strong> '+escape(statPair(rival,far.i))+'.';
     const repeats = anchor.pairRepeats?.[rival.id];
     $('pair-stability').textContent = Number.isInteger(repeats)
-      ? rival.name+' made this top five in '+repeats+' of '+validation.bootstrapDraws+' trials that resampled players’ games. This checks how much the list depends on which games are counted.'
+      ? 'When we resampled the season’s games '+validation.bootstrapDraws+' times, '+rival.name+' finished first '+anchor.firstRepeats[rival.id]+' times and appeared in the top five '+repeats+' times.'
       : '';
     const costly = diffs.reduce((best,x) => x.gap*x.f.weight > best.gap*best.f.weight ? x : best);
     const loss = (costly.gap*costly.f.weight).toFixed(1);
