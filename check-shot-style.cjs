@@ -1,4 +1,4 @@
-// Run with the pinned portfolio export's 2023-24/players folder.
+// Supply the outcome season’s players folder and optionally the anchor's 2023–24 position (G, F, C).
 const fs = require('node:fs');
 const path = require('node:path');
 global.window = global;
@@ -14,6 +14,8 @@ for (const filename of fs.readdirSync(process.argv[2]).filter(f => f.endsWith('.
 }
 
 const {players, features} = NBA_DATA;
+const anchorPosition = process.argv[3];
+if (anchorPosition && !['G', 'F', 'C'].includes(anchorPosition)) throw Error('Position must be G, F or C');
 const methods = ['weighted', 'equal', 'assistsRebounds'];
 const equalWeights = features.map(() => 1 / features.length);
 const roleWeights = features.map(f => ['ast', 'reb'].includes(f.key) ? 0.5 : 0);
@@ -27,6 +29,7 @@ function five(anchor, opponents, weights) {
 
 const evaluations = {'all': [], 'same position': []};
 for (const p of players.filter(player => rim.has(player.id))) {
+  if (anchorPosition && p.validationPosition !== anchorPosition) continue;
   const opponents = players.filter(q => q.id !== p.id);
   const lists = {
     weighted: NBA_MODEL.rank(p).slice(0,5).map(x => x.player),
