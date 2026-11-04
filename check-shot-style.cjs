@@ -11,13 +11,20 @@ for (const filename of fs.readdirSync(process.argv[2])) {
   if (inside.length >= 100) rim.set(row.player_id, 100*inside.filter(d=>d<4).length/inside.length);
 }
 const results = [];
+const withinRole = [];
 for (const p of NBA_DATA.players.filter(p => rim.has(p.id))) {
   const ranked = NBA_MODEL.rank(p).map(r => r.player);
   const measured = ranked.filter(q => rim.has(q.id));
   const matches = ranked.slice(0,5).filter(q => rim.has(q.id));
   if (!matches.length) continue;
   const gap = group => mean(group.map(q => Math.abs(rim.get(p.id)-rim.get(q.id))));
+  if (p.validationPosition) {
+    const peers = measured.filter(q=>q.validationPosition===p.validationPosition);
+    const nearPeers = matches.filter(q=>q.validationPosition===p.validationPosition);
+    if (nearPeers.length) withinRole.push({n:nearPeers.length,near:gap(nearPeers),pool:gap(peers)});
+  }
   results.push({n:matches.length,near:gap(matches),pool:gap(measured)});
 }
-console.log({anchors:results.length, eligiblePairs:results.reduce((s,r)=>s+r.n,0),
-  nearestMeanAbsoluteGap:mean(results.map(r=>r.near)),poolMeanAbsoluteGap:mean(results.map(r=>r.pool))});
+for (const [scope, sample] of [['all',results],['same position',withinRole]])
+console.log({scope,anchors:sample.length, eligiblePairs:sample.reduce((s,r)=>s+r.n,0),
+  nearestMeanAbsoluteGap:mean(sample.map(r=>r.near)),poolMeanAbsoluteGap:mean(sample.map(r=>r.pool))});

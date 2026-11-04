@@ -126,6 +126,8 @@ def main():
         leaders = [role for role,n in counts.items() if n==max(counts.values())]
         if len(roles)>=10 and len(leaders)==1:
             positions[pid]=leaders[0]
+    for player in players:
+        player['validationPosition'] = positions.get(player['id'])
     # Compare three retrieval rules under the same label availability policy.
     position_results = []
     role_weights = [0,.5,0,0,0,.5,0,0]
