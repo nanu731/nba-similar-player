@@ -79,9 +79,17 @@
   }
   const units = {load:'estimated shooting attempts per 36 minutes',ast:'assists per 36 minutes',three:'of shots taken from three',ftr:'free-throw attempts per 100 field-goal attempts',ts:'true shooting',reb:'rebounds per 36 minutes',stl:'steals per 36 minutes',blk:'blocks per 36 minutes'};
   function statPair(player, i) {
-    const f = features[i];
-    const raw = x => x.toFixed(1)+(f.unit==='%'?'%':'');
-    return raw(anchor.values[i])+' vs '+raw(player.values[i])+' '+units[f.key];
+    const f = features[i], a = anchor.values[i].toFixed(1), b = player.values[i].toFixed(1);
+    const surname = p => {
+      const parts = p.name.split(' ');
+      return parts.slice(/^(Jr\.|Sr\.|II|III|IV)$/.test(parts.at(-1)) ? -2 : -1).join(' ');
+    };
+    let left = surname(anchor), right = surname(player);
+    if (left === right) { left = anchor.name; right = player.name; }
+    if (f.key==='three') return left+' took '+a+'% of shots from three, '+right+' '+b+'%';
+    if (f.key==='ts') return left+' posted '+a+'% true shooting, '+right+' '+b+'%';
+    return left+' averaged '+a+' '+units[f.key]+', '+right+' '+b;
+
   }
   function sharedTrait(player) {
     const i = features.map((_,i)=>i).sort((a,b)=>
@@ -90,12 +98,14 @@
   }
   function render() {
     const {player:rival} = matches[chosen];
+    $('compare-context').textContent = 'Match '+(chosen+1)+' of 5 · '+scoreLabel(chosen)+'/100 · '+season;
+    $('next-match').textContent = chosen===4 ? 'First match →' : 'Next match →';
     drawMap();
     $('matches').innerHTML = matches.map(({player,score},i)=>'<li><button type="button" class="match" data-rank="'+i+'" aria-pressed="'+(chosen===i)+'" aria-controls="profile"><span class="number">'+String(i+1).padStart(2,'0')+'</span><span><span class="player">'+escape(player.name)+'</span><span class="sub">'+escape(player.team)+(i===0?' · Closest twin':'')+'</span></span><span class="score">'+scoreLabel(i)+'<small>/100</small> <span class="arrow" aria-hidden="true">›</span></span>'+(i===0?'<span class="shared">'+sharedTrait(player)+'</span>':'')+'</button></li>').join('');
     const diffs = features.map((f,i)=>({f,i,gap:Math.abs(anchor.p[i]-rival.p[i])})).sort((a,b)=>a.gap-b.gap);
     $('comparison').textContent = anchor.name+' & '+rival.name;
     const near = diffs[0], far = diffs.at(-1);
-    $('insight').innerHTML = '<strong>Where they match.</strong> '+escape(statPair(rival,near.i))+'. <strong>Where they differ.</strong> '+escape(statPair(rival,far.i))+'. Values are in player order above.';
+    $('insight').innerHTML = '<strong>Where they match.</strong> '+escape(statPair(rival,near.i))+'. <strong>Where they differ.</strong> '+escape(statPair(rival,far.i))+'.';
     const repeats = anchor.pairRepeats?.[rival.id];
     $('pair-stability').textContent = Number.isInteger(repeats)
       ? rival.name+' made this top five in '+repeats+' of '+validation.bootstrapDraws+' trials that resampled players’ games. This checks how much the list depends on which games are counted.'
@@ -106,9 +116,12 @@
     $('key').innerHTML = '<span class="legend"><i class="dot"></i>'+escape(anchor.name)+'</span><span class="legend"><i class="diamond"></i>'+escape(rival.name)+'</span>';
     $('recenter').hidden=false;
     $('recenter').textContent='Find twins for '+rival.name+' →';
-    $('stats').innerHTML='<table class="stats-table"><thead><tr><th scope="col">Part of their game</th><th class="axis" scope="col">League standing</th><th scope="col">'+escape(anchor.name)+'</th><th scope="col">'+escape(rival.name)+'</th></tr></thead><tbody>'+features.map((f,i)=>'<tr><th scope="row">'+definitionButton(f.key,escape(f.label))+'</th><td class="axis"><div class="track" aria-label="Percentiles '+Math.round(anchor.p[i])+' and '+Math.round(rival.p[i])+'"><i class="dot" style="left:'+anchor.p[i]+'%"></i><i class="diamond" style="left:'+rival.p[i]+'%"></i></div></td><td>'+format(f,anchor.values[i])+'<small class="mobile-standing">'+standing(anchor.p[i])+'</small></td><td>'+format(f,rival.values[i])+'<small class="mobile-standing">'+standing(rival.p[i])+'</small>'+'</td></tr>').join('')+'</tbody></table><p class="chart-note">Numbers show season rates. League standing is the '+definitionButton('percentile','percentile')+' rank among eligible players. <span class="wide-note">Marks run from low (left) to high (right).</span> “/36” means '+definitionButton('per36','per 36 minutes')+'.</p>';
+    $('stats').innerHTML='<table class="stats-table"><thead><tr><th scope="col">Part of their game</th><th class="axis" scope="col">League standing</th><th scope="col">'+escape(anchor.name)+'</th><th scope="col">'+escape(rival.name)+'</th></tr></thead><tbody>'+features.map((f,i)=>'<tr><th scope="row">'+definitionButton(f.key,escape(f.label))+'</th><td class="axis"><div class="track" aria-label="Percentiles '+Math.round(anchor.p[i])+' and '+Math.round(rival.p[i])+'"><i class="dot" style="left:'+anchor.p[i]+'%"></i><i class="diamond" style="left:'+rival.p[i]+'%"></i></div></td><td>'+format(f,anchor.values[i])+'<small class="mobile-standing">'+standing(anchor.p[i])+'</small></td><td>'+format(f,rival.values[i])+'<small class="mobile-standing">'+standing(rival.p[i])+'</small>'+'</td></tr>').join('')+'</tbody></table><p class="chart-note">Numbers show season rates. League standing is the '+definitionButton('percentile','percentile')+' rank among eligible players. <span class="wide-note">Marks run from low (left) to high (right).</span> FTA means free throws attempted, FGA means field goals attempted, and “/36” means '+definitionButton('per36','per 36 minutes')+'.</p>';
   }
-  function format(f,v) {return v.toFixed(1)+(f.unit==='%'?'%':f.unit==='/100 FGA'?' /100 shots':' /36');}
+  function format(f,v) {
+    const shortUnit={load:' attempts',ast:' assists',reb:' rebounds',stl:' steals',blk:' blocks'};
+    return v.toFixed(1)+(f.unit==='%'?'%':f.unit==='/100 FGA'?' FTA /100 FGA':shortUnit[f.key]+' /36');
+  }
   function renderRoster() {
     const query=normalize($('search').value);
     const found=players.filter(p=>normalize(p.name).includes(query));
@@ -121,6 +134,7 @@
   $('search').oninput=renderRoster;
   $('search').onkeydown=e=>{if(e.key==='Enter'||e.key==='ArrowDown'){const first=$('roster').querySelector('button');if(first){e.preventDefault();e.key==='Enter'?first.click():first.focus();}}};
   $('roster').onclick=e=>{const el=e.target.closest('[data-player]');if(el){picker.close();selectPlayer(players.find(p=>p.id===el.dataset.player));saveSelection();}};
+  $('next-match').onclick=()=>{chooseMatch((chosen+1)%5);$('comparison').focus();};
   $('recenter').onclick=()=>{selectPlayer(matches[chosen].player);saveSelection();$('choose').focus();};
   document.addEventListener('click',e=>{
     const match=e.target.closest('[data-rank]');
