@@ -19,6 +19,52 @@ async function exercise(browser, width) {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   );
+  const originalPlayer = await page.locator("#selected").innerText();
+  const surprise = page.getByRole("button", {
+    name: "Surprise me: choose a random player",
+  });
+  const surpriseBox = await surprise.boundingBox();
+  assert.ok(surpriseBox.width >= 44 && surpriseBox.height >= 44);
+  await surprise.focus();
+  await surprise.press("Enter");
+  const randomPlayer = await page.locator("#selected").innerText();
+  assert.notEqual(randomPlayer, originalPlayer);
+  assert.equal(await page.locator(".match").count(), 5);
+  assert.ok(
+    (await page.locator("#announce").textContent()).includes(randomPlayer),
+  );
+  assert.equal(
+    await page.evaluate(() => document.activeElement.id),
+    "surprise",
+  );
+  assert.ok(
+    await page
+      .locator(".pixel-ball")
+      .evaluate((el) => el.getAnimations().length > 0),
+  );
+  await page.reload();
+  assert.equal(await page.locator("#selected").innerText(), randomPlayer);
+  await page.goBack();
+  assert.equal(await page.locator("#selected").innerText(), originalPlayer);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await surprise.focus();
+  await surprise.press("Space");
+  assert.notEqual(
+    await page.locator("#selected").innerText(),
+    originalPlayer,
+  );
+  assert.equal(
+    await page
+      .locator(".pixel-icon")
+      .evaluate((el) => el.getAnimations({ subtree: true }).length),
+    0,
+  );
+  for (let i = 0; i < 5; i++) {
+    const previous = await page.locator("#selected").innerText();
+    await surprise.click();
+    assert.notEqual(await page.locator("#selected").innerText(), previous);
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.locator("#choose").click();
   await page.locator("#search").fill("Steph Curry");
   assert.equal(await page.locator("#roster button").count(), 1);
@@ -47,7 +93,8 @@ async function exercise(browser, width) {
         (m, i) =>
           i > 0 && m.score.toFixed(1) === nearest[i - 1].score.toFixed(1),
       );
-      if (i > 0) return { name: player.name, i, twin: nearest[i].player.name };
+      if (i > 0)
+        return { name: player.name, i, twin: nearest[i].player.name };
     }
   });
   assert.ok(testCase);
@@ -77,7 +124,9 @@ async function exercise(browser, width) {
 }
 (async () => {
   const browser = await chromium.launch(
-    process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {},
+    process.env.BROWSER_CHANNEL
+      ? { channel: process.env.BROWSER_CHANNEL }
+      : {},
   );
   try {
     for (const width of [320, 390, 768, 1440]) await exercise(browser, width);

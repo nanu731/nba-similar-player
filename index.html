@@ -48,20 +48,56 @@
             <h2 id="selected">Player explorer</h2>
             <span id="selection-meta"></span>
           </div>
-          <button class="solid" id="choose" type="button" disabled>
-            <svg
-              aria-hidden="true"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
+          <div class="player-actions">
+            <button class="solid" id="choose" type="button" disabled>
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="10" cy="10" r="6" />
+                <path d="m15 15 6 6" /></svg
+              >Change player
+            </button>
+            <button
+              class="outline surprise"
+              id="surprise"
+              type="button"
+              disabled
+              aria-label="Surprise me: choose a random player"
+              aria-controls="selected matches"
             >
-              <circle cx="10" cy="10" r="6" />
-              <path d="m15 15 6 6" /></svg
-            >Change player
-          </button>
+              <span class="pixel-icon" aria-hidden="true">
+                <span class="pixel-burst"></span>
+                <svg
+                  class="pixel-ball"
+                  width="28"
+                  height="28"
+                  viewBox="0 0 16 16"
+                  shape-rendering="crispEdges"
+                >
+                  <path
+                    fill="#9c3d1e"
+                    d="M5 1h6v1h2v2h1v2h1v5h-1v2h-2v1h-2v1H5v-1H3v-2H2v-2H1V6h1V4h1V2h2Z"
+                  />
+                  <path
+                    fill="#d89b59"
+                    d="M5 2h5v1h2v2h1v5h-1v2h-2v1H5v-1H4v-2H3V6h1V4h1Z"
+                  />
+                  <path fill="#f2e9ce" d="M5 3h3v1H5v2H4V4h1Z" />
+                  <path
+                    fill="#71371f"
+                    d="M7 1h1v14H7ZM1 7h14v1H1ZM3 2h1v2h1v6H4v2H3v-2h1V4H3Zm9 1h1v2h-1v6h1v2h-1v-2h-1V5h1Z"
+                  />
+                </svg>
+              </span>
+              Surprise me
+            </button>
+          </div>
         </div>
         <noscript>Enable JavaScript to explore player matches.</noscript>
         <p id="error" hidden>
